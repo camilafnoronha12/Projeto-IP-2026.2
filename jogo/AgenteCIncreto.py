@@ -10,18 +10,17 @@ pygame.display.set_caption("Agente CIncreto")
 relogio = pygame.time.Clock()
 CAMINHO = os.path.dirname(os.path.abspath(__file__))
 PASTA_ASSETS = os.path.join(CAMINHO, "assets")
-reinicio = 1
 
 # ---------- FASE ----------
-# Uma letra por faixa de 72 px, de cima (chegada) para baixo (começo).
-# G = grama, C = calçada, R = rua, B = ciclovia,
-# I = prédio do CIn, E = pátio do CIn (começo), P = ponto de ônibus (chegada)
-LAYOUT = mapa.LAYOUT_UFPE
+# O desenho das faixas (LAYOUT_UFPE) fica no mapa.py; a velocidade dos inimigos fica aqui
 VELOCIDADES = {
-    "rua": (3, 2600),       # (velocidade, intervalo entre carros em ms)
-    "ciclovia": (2, 3200),  # (velocidade, intervalo entre bicicletas em ms)
+    "rua": (3, 1300),       # (velocidade, intervalo entre carros em ms)
+    "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas em ms)
 }
-ALTURA_MAPA = len(LAYOUT) * mapa.ALTURA_FAIXA
+ALTURA_MAPA = len(mapa.LAYOUT_UFPE) * mapa.ALTURA_FAIXA
+
+FATOR_INTERVALO = 1.3  # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
+FOLGA_MINIMA = 80      # espaço livre mínimo (px) entre dois inimigos da mesma faixa
 MAPA_RECT = pygame.Rect(0, 0, LARGURA, ALTURA_MAPA)
 
 VELOCIDADE_CAMERA = 0.3   # quanto a câmera sobe sozinha por frame depois do 1º passo
@@ -37,14 +36,16 @@ capa = pygame.transform.scale(capa, (largura_capa, ALTURA))
 capa_rect = capa.get_rect(center=(LARGURA // 2, ALTURA // 2))
 fonte_menu = pygame.font.SysFont(None, 48)
 fonte_titulo = pygame.font.SysFont(None, 96)
+fonte_dica = pygame.font.SysFont(None, 32)
 
 
-def texto_com_sombra(texto, fonte, centro):
+def texto_com_sombra(texto, fonte, centro, cor=(255, 255, 255)):
     sombra = fonte.render(texto, True, (0, 0, 0))
-    frente = fonte.render(texto, True, (255, 255, 255))
+    frente = fonte.render(texto, True, cor)
     pos = frente.get_rect(center=centro)
     tela.blit(sombra, pos.move(3, 3))
     tela.blit(frente, pos)
+    return pos
 
 
 def desenhar_menu():
@@ -89,8 +90,12 @@ class Faixa:
             inimigos.append(Inimigo(self.y, self.direcao,
                             self.velocidade, self.imagem))
             # randomiza para os inimigos surgirem de forma irregular
-            self.proximo = agora + random.randint(
+            espera = random.randint(
                 int(self.intervalo * 0.7), int(self.intervalo * 1.5))
+            # nunca mais colados que a folga mínima, para sempre dar para passar
+            espera_minima = (self.imagem.get_width() + FOLGA_MINIMA) \
+                / self.velocidade * 1000 / 60
+            self.proximo = agora + max(espera, int(espera_minima))
 
 
 def carregar_bicicleta():
@@ -123,7 +128,8 @@ IMAGENS_INIMIGO = {
 
 def criar_faixas(fase):
     """Cria as Faixas de inimigos nos lugares que o mapa indica."""
-    return [Faixa(y, direcao, velocidade, intervalo, IMAGENS_INIMIGO[tipo])
+    return [Faixa(y, direcao, velocidade, intervalo * FATOR_INTERVALO,
+                  IMAGENS_INIMIGO[tipo])
             for y, direcao, velocidade, intervalo, tipo in fase.faixas_inimigos()]
 
 
@@ -166,12 +172,7 @@ class Jogador:
             folha.subsurface((i * largura, 0, largura, folha.get_height())),
             (60, 60)) for i in range(quadros)]
 
-    def pes(self):
-        """Parte de baixo do boneco: é ela que bate nas árvores, postes etc."""
-        return pygame.Rect(self.rect.x + 12, self.rect.bottom - 18,
-                           self.rect.w - 24, 16)
-
-    def mover(self, teclas, fase=None):
+    def mover(self, teclas, fase):
         x0, y0 = self.rect.topleft  # posição antes de mover
         if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
             self.rect.x -= self.velocidade
@@ -193,8 +194,8 @@ class Jogador:
             self.eixo = "x"
         elif dy:
             self.eixo = "y"
-        # bateu numa árvore, arbusto, poste ou no prédio do CIn: volta
-        if fase and fase.bloqueia(self.pes()):
+        # árvores, postes, prédio etc. bloqueiam: volta para onde estava
+        if fase.bloqueia(self.rect.inflate(-16, -16)):
             self.rect.topleft = (x0, y0)
 
         # animação: anda quando saiu do lugar, volta ao sprite parado quando para
@@ -216,7 +217,8 @@ class Jogador:
 
 def nova_partida():
     """Monta a fase do zero: mapa, jogador no começo, faixas e inimigos vazios."""
-    fase = mapa.Mapa("UFPE", LAYOUT, VELOCIDADES)
+    fase = mapa.fase_ufpe()
+    fase.velocidades = VELOCIDADES  # vale a velocidade do jogo, não a do mapa
     return fase, Jogador(*fase.posicao_inicial()), criar_faixas(fase), []
 
 
@@ -231,7 +233,13 @@ else:
     fase.desenhar(mundo)
 camera_y = CAMERA_INICIAL
 camera_ativa = False
-estado = "menu"  # "menu", "jogo" ou "vitoria"
+estado = "menu"  # "menu", "jogo", "pausa", "morte" ou "vitoria"
+selecionada = 0  # opção destacada nas telas de pausa e de morte
+botoes = []      # retângulos das opções desenhadas, para o mouse
+inicio_pausa = 0
+
+OPCOES_PAUSA = ["Continuar", "Voltar ao menu"]
+OPCOES_MORTE = ["Jogar novamente", "Voltar ao menu"]
 
 
 def desenhar_jogo():
@@ -242,18 +250,122 @@ def desenhar_jogo():
     jogador.desenhar(tela, cam)
 
 
+def escurecer_tela(cor):
+    veu = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+    veu.fill(cor)
+    tela.blit(veu, (0, 0))
+
+
+def desenhar_opcoes(opcoes, y_inicial):
+    botoes.clear()
+    for n, texto in enumerate(opcoes):
+        escolhida = n == selecionada
+        rotulo = f"> {texto} <" if escolhida else texto
+        cor = (255, 220, 80) if escolhida else (255, 255, 255)
+        pos = texto_com_sombra(rotulo, fonte_menu,
+                               (LARGURA // 2, y_inicial + n * 70), cor)
+        botoes.append(pos.inflate(60, 20))
+
+
+def desenhar_tela_pausa():
+    desenhar_jogo()
+    escurecer_tela((0, 0, 0, 170))
+    texto_com_sombra("Pausado", fonte_titulo, (LARGURA // 2, ALTURA // 2 - 130))
+    desenhar_opcoes(OPCOES_PAUSA, ALTURA // 2 - 10)
+    texto_com_sombra("ESC continua  |  setas ou W/S escolhem  |  ENTER confirma",
+                     fonte_dica, (LARGURA // 2, ALTURA - 50))
+
+
+def desenhar_tela_morte():
+    desenhar_jogo()
+    escurecer_tela((110, 0, 0, 170))
+    texto_com_sombra("Você morreu!", fonte_titulo,
+                     (LARGURA // 2, ALTURA // 2 - 130), (255, 90, 90))
+    desenhar_opcoes(OPCOES_MORTE, ALTURA // 2 - 10)
+    texto_com_sombra("Setas ou W/S escolhem  |  ENTER confirma",
+                     fonte_dica, (LARGURA // 2, ALTURA - 50))
+
+
+def escolher_opcao(evento, quantidade):
+    """Navega pelas opções com teclado ou mouse; devolve o índice confirmado."""
+    global selecionada
+    if evento.type == pygame.KEYDOWN:
+        if evento.key in (pygame.K_UP, pygame.K_w):
+            selecionada = (selecionada - 1) % quantidade
+        elif evento.key in (pygame.K_DOWN, pygame.K_s):
+            selecionada = (selecionada + 1) % quantidade
+        elif evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+            return selecionada
+    elif evento.type == pygame.MOUSEMOTION:
+        for n, botao in enumerate(botoes):
+            if botao.collidepoint(evento.pos):
+                selecionada = n
+    elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+        for n, botao in enumerate(botoes):
+            if botao.collidepoint(evento.pos):
+                selecionada = n
+                return n
+    return None
+
+
+def mudar_estado(novo):
+    global estado, selecionada
+    estado = novo
+    selecionada = 0
+    botoes.clear()
+
+
+def iniciar_partida():
+    global fase, jogador, FAIXAS, inimigos, camera_y, camera_ativa
+    fase, jogador, FAIXAS, inimigos = nova_partida()
+    camera_y, camera_ativa = CAMERA_INICIAL, False
+    mudar_estado("jogo")
+
+
+def pausar():
+    global inicio_pausa
+    inicio_pausa = pygame.time.get_ticks()
+    mudar_estado("pausa")
+
+
+def continuar():
+    # empurra o próximo surgimento de cada faixa pelo tempo parado,
+    # para os inimigos não aparecerem todos de uma vez ao voltar
+    duracao = pygame.time.get_ticks() - inicio_pausa
+    for f in FAIXAS:
+        f.proximo += duracao
+    mudar_estado("jogo")
+
+
 rodando = True
 while rodando:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             rodando = False
-        if evento.type == pygame.KEYDOWN:
-            if estado == "menu":
-                fase, jogador, FAIXAS, inimigos = nova_partida()
-                camera_y, camera_ativa = CAMERA_INICIAL, False
-                estado = "jogo"
-            elif estado == "vitoria":
-                estado = "menu"
+        elif estado == "menu":
+            if evento.type == pygame.KEYDOWN:
+                iniciar_partida()
+        elif estado == "jogo":
+            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                pausar()
+        elif estado == "pausa":
+            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                continuar()
+            else:
+                opcao = escolher_opcao(evento, len(OPCOES_PAUSA))
+                if opcao == 0:
+                    continuar()
+                elif opcao == 1:
+                    mudar_estado("menu")
+        elif estado == "morte":
+            opcao = escolher_opcao(evento, len(OPCOES_MORTE))
+            if opcao == 0:
+                iniciar_partida()
+            elif opcao == 1:
+                mudar_estado("menu")
+        elif estado == "vitoria":
+            if evento.type == pygame.KEYDOWN:
+                mudar_estado("menu")
 
     if estado == "menu":
         desenhar_menu()
@@ -280,27 +392,27 @@ while rodando:
                 camera_y += (alvo_camera - camera_y) * SUAVIZACAO_CAMERA
             camera_y = max(0, camera_y)
 
-        # a câmera engoliu o jogador ou um inimigo o atingiu: volta ao começo
+        # a câmera engoliu o jogador ou um inimigo o atingiu
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
             jogador.rect.inflate(-20, -20).colliderect(i.rect.inflate(-10, -10))
             for i in inimigos)
         if engolido or atingido:
-            reinicio -= 1
-            jogador.rect.topleft = fase.posicao_inicial()
-            camera_y = CAMERA_INICIAL
-            camera_ativa = False
-
-        if fase.chegou_no_fim(jogador.rect):
-            estado = "vitoria"
+            mudar_estado("morte")
+        elif fase.chegou_no_fim(jogador.rect):
+            mudar_estado("vitoria")
 
         desenhar_jogo()
+
+    elif estado == "pausa":
+        desenhar_tela_pausa()
+
+    elif estado == "morte":
+        desenhar_tela_morte()
 
     else:  # vitoria
         desenhar_jogo()
-        escurecer = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        escurecer.fill((0, 0, 0, 150))
-        tela.blit(escurecer, (0, 0))
+        escurecer_tela((0, 0, 0, 150))
         texto_com_sombra("Fase concluída!", fonte_titulo,
                          (LARGURA // 2, ALTURA // 2 - 40))
         texto_com_sombra("Pressione qualquer tecla para voltar ao menu",
