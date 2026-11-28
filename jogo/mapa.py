@@ -688,7 +688,7 @@ class Mapa:
 # Fase 1 (a mesma lista usada no AgenteCIncreto.py)
 LAYOUT_UFPE = [
     "P", "P", "C", "R", "R", "C", "G", "B", "B", "C",
-    "G", "G", "C", "R", "R", "R", "C", "B", "G", "C",
+    "G", "G", "C", "R", "R", "C", "C", "B", "G", "C",
     "R", "R", "C", "G", "B", "C", "G", "C", "I", "I", "E",
 ]
 VELOCIDADES_UFPE = {
