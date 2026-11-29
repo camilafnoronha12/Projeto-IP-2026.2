@@ -2,6 +2,7 @@ import pygame
 import os
 import random
 import mapa
+from vidas import Vidas
 
 pygame.init()
 LARGURA, ALTURA = 1366, 720
@@ -237,6 +238,7 @@ estado = "menu"  # "menu", "jogo", "pausa", "morte" ou "vitoria"
 selecionada = 0  # opção destacada nas telas de pausa e de morte
 botoes = []      # retângulos das opções desenhadas, para o mouse
 inicio_pausa = 0
+vidas = Vidas()
 
 OPCOES_PAUSA = ["Continuar", "Voltar ao menu"]
 OPCOES_MORTE = ["Jogar novamente", "Voltar ao menu"]
@@ -247,7 +249,12 @@ def desenhar_jogo():
     tela.blit(mundo, (0, -cam))
     for i in inimigos:
         i.desenhar(tela, cam)
-    jogador.desenhar(tela, cam)
+    # na proteção depois de perder uma vida, o jogador pisca
+    agora = pygame.time.get_ticks()
+    protegido = agora - vidas.tempo_dano < vidas.tempo_protecao
+    if not (protegido and estado == "jogo") or (agora // 100) % 2 == 0:
+        jogador.desenhar(tela, cam)
+    vidas.desenhar(tela)
 
 
 def escurecer_tela(cor):
@@ -316,9 +323,10 @@ def mudar_estado(novo):
 
 
 def iniciar_partida():
-    global fase, jogador, FAIXAS, inimigos, camera_y, camera_ativa
+    global fase, jogador, FAIXAS, inimigos, camera_y, camera_ativa, vidas
     fase, jogador, FAIXAS, inimigos = nova_partida()
     camera_y, camera_ativa = CAMERA_INICIAL, False
+    vidas = Vidas()
     mudar_estado("jogo")
 
 
@@ -334,6 +342,7 @@ def continuar():
     duracao = pygame.time.get_ticks() - inicio_pausa
     for f in FAIXAS:
         f.proximo += duracao
+    vidas.tempo_dano += duracao  # a proteção também fica parada durante a pausa
     mudar_estado("jogo")
 
 
@@ -397,9 +406,15 @@ while rodando:
         atingido = any(
             jogador.rect.inflate(-20, -20).colliderect(i.rect.inflate(-10, -10))
             for i in inimigos)
-        if engolido or atingido:
-            mudar_estado("morte")
-        elif fase.chegou_no_fim(jogador.rect):
+        # perder_vida() devolve False durante a proteção de 2 s depois de um dano
+        if (engolido or atingido) and vidas.perder_vida():
+            if vidas.acabou():
+                mudar_estado("morte")
+            else:  # ainda tem vida: volta ao começo da fase
+                jogador.rect.topleft = fase.posicao_inicial()
+                camera_y = CAMERA_INICIAL
+                camera_ativa = False
+        if estado == "jogo" and fase.chegou_no_fim(jogador.rect):
             mudar_estado("vitoria")
 
         desenhar_jogo()
