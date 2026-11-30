@@ -3,6 +3,7 @@ import os
 import random
 import mapa
 from vidas import Vidas
+from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
 
 pygame.init()
 LARGURA, ALTURA = 1366, 720
@@ -18,15 +19,14 @@ VELOCIDADES = {
     "rua": (3, 1300),       # (velocidade, intervalo entre carros em ms)
     "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas em ms)
 }
-ALTURA_MAPA = len(mapa.LAYOUT_UFPE) * mapa.ALTURA_FAIXA
+FASES = [mapa.fase_ufpe]  # as próximas fases entram aqui, na ordem
 
 FATOR_INTERVALO = 1.3  # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
 FOLGA_MINIMA = 80      # espaço livre mínimo (px) entre dois inimigos da mesma faixa
-MAPA_RECT = pygame.Rect(0, 0, LARGURA, ALTURA_MAPA)
 
 VELOCIDADE_CAMERA = 0.3   # quanto a câmera sobe sozinha por frame depois do 1º passo
 SUAVIZACAO_CAMERA = 0.08  # de 0 a 1: quanto menor, mais devagar a câmera acompanha o jogador
-CAMERA_INICIAL = float(ALTURA_MAPA - ALTURA)  # começa mostrando o fundo
+DURACAO_AVISO = 2500      # ms que um aviso ("+1 vida!") fica na tela
 
 # ---------- MENU ----------
 capa = pygame.image.load(os.path.join(
@@ -216,45 +216,101 @@ class Jogador:
         superficie.blit(self.imagem, self.rect.move(0, -camera_y))
 
 
-def nova_partida():
-    """Monta a fase do zero: mapa, jogador no começo, faixas e inimigos vazios."""
-    fase = mapa.fase_ufpe()
+def montar_mundo(fase):
+    """O mapa inteiro é desenhado uma vez só; a câmera mostra um pedaço dele."""
+    altura = len(fase.faixas) * mapa.ALTURA_FAIXA
+    superficie = pygame.Surface((LARGURA, altura))
+    caminho = os.path.join(PASTA_ASSETS, "mapa", f"mapa_{fase.nome.lower()}.png")
+    if os.path.exists(caminho):
+        desenho = pygame.image.load(caminho).convert()
+        superficie.blit(pygame.transform.scale(desenho, (LARGURA, altura)), (0, 0))
+    else:
+        fase.desenhar(superficie)
+    return superficie
+
+
+def carregar_fase(numero):
+    """Monta a fase do zero: mapa, jogador no começo, inimigos e itens no chão.
+    Vidas e mochila NÃO são mexidas aqui: elas passam de uma fase para a outra."""
+    global numero_fase, fase, jogador, FAIXAS, inimigos, itens, banca, mundo
+    global ALTURA_MAPA, MAPA_RECT, CAMERA_INICIAL, camera_y, camera_ativa, recarregado
+    numero_fase = numero
+    fase = FASES[numero]()
     fase.velocidades = VELOCIDADES  # vale a velocidade do jogo, não a do mapa
-    return fase, Jogador(*fase.posicao_inicial()), criar_faixas(fase), []
+    ALTURA_MAPA = len(fase.faixas) * mapa.ALTURA_FAIXA
+    MAPA_RECT = pygame.Rect(0, 0, LARGURA, ALTURA_MAPA)
+    CAMERA_INICIAL = float(ALTURA_MAPA - ALTURA)  # começa mostrando o fundo
+    jogador = Jogador(*fase.posicao_inicial())
+    FAIXAS, inimigos = criar_faixas(fase), []
+    itens = [Coletavel(tipo, x, y) for tipo, x, y in fase.posicoes_coletaveis()]
+    banca = Banca(fase.banca) if fase.banca else None
+    mundo = montar_mundo(fase)
+    camera_y, camera_ativa = CAMERA_INICIAL, False
+    recarregado = False  # o VEM já foi recarregado nesta fase?
 
 
-fase, jogador, FAIXAS, inimigos = nova_partida()
-# o mapa inteiro é desenhado uma vez só; a câmera mostra um pedaço dele
-CAMINHO_MAPA = os.path.join(PASTA_ASSETS, "mapa", "mapa_ufpe.png")
-mundo = pygame.Surface((LARGURA, ALTURA_MAPA))
-if os.path.exists(CAMINHO_MAPA):
-    desenho = pygame.image.load(CAMINHO_MAPA).convert()
-    mundo.blit(pygame.transform.scale(desenho, (LARGURA, ALTURA_MAPA)), (0, 0))
-else:
-    fase.desenhar(mundo)
-camera_y = CAMERA_INICIAL
-camera_ativa = False
 estado = "menu"  # "menu", "jogo", "pausa", "morte" ou "vitoria"
 selecionada = 0  # opção destacada nas telas de pausa e de morte
 botoes = []      # retângulos das opções desenhadas, para o mouse
 inicio_pausa = 0
 vidas = Vidas()
+mochila = Mochila()
+aviso, fim_aviso = "", 0  # mensagem rápida no alto da tela e até quando aparece
+dica_embarque = False     # chegou no ônibus sem ter recarregado o VEM
+carregar_fase(0)
 
 OPCOES_PAUSA = ["Continuar", "Voltar ao menu"]
 OPCOES_MORTE = ["Jogar novamente", "Voltar ao menu"]
+fonte_balao = pygame.font.SysFont(None, 28)
+
+
+def avisar(texto):
+    global aviso, fim_aviso
+    aviso, fim_aviso = texto, pygame.time.get_ticks() + DURACAO_AVISO
+
+
+def plural(n, palavra):
+    return f"{n} {palavra}" if n == 1 else f"{n} {palavra}s"
+
+
+def texto_da_banca():
+    """O que a banca diz depende do que o jogador trouxe."""
+    if recarregado:
+        return "VEM recarregado! Agora é só pegar o ônibus."
+    faltam = fase.passagem - mochila.quantidade("moeda")
+    if not mochila.tem("vem") and faltam > 0:
+        return f"Cadê seu cartão VEM? E ainda faltam {plural(faltam, 'moeda')}!"
+    if not mochila.tem("vem"):
+        return "Cadê seu cartão VEM? Sem ele não tem recarga!"
+    return f"Faltam {plural(faltam, 'moeda')} para a passagem!"
 
 
 def desenhar_jogo():
     cam = int(camera_y)
+    agora = pygame.time.get_ticks()
     tela.blit(mundo, (0, -cam))
+    for item in itens:
+        item.desenhar(tela, cam, agora)
+    if banca:
+        banca.desenhar(tela, cam)
     for i in inimigos:
         i.desenhar(tela, cam)
     # na proteção depois de perder uma vida, o jogador pisca
-    agora = pygame.time.get_ticks()
     protegido = agora - vidas.tempo_dano < vidas.tempo_protecao
     if not (protegido and estado == "jogo") or (agora // 100) % 2 == 0:
         jogador.desenhar(tela, cam)
+    if banca and banca.perto(jogador.rect):
+        desenhar_balao(tela, texto_da_banca(), (banca.rect.centerx,
+                                                banca.rect.top - cam), fonte_balao)
+    elif dica_embarque:
+        desenhar_balao(tela, "Recarregue o VEM na banca antes de embarcar!",
+                       (jogador.rect.centerx, jogador.rect.top - cam), fonte_balao)
     vidas.desenhar(tela)
+    mochila.desenhar(tela)
+    if agora < fim_aviso:
+        # embaixo, ao lado da mochila, para não cobrir o ponto e a banca
+        texto_com_sombra(aviso, fonte_menu, (LARGURA // 2 + 230, ALTURA - 42),
+                         (255, 220, 80))
 
 
 def escurecer_tela(cor):
@@ -323,11 +379,22 @@ def mudar_estado(novo):
 
 
 def iniciar_partida():
-    global fase, jogador, FAIXAS, inimigos, camera_y, camera_ativa, vidas
-    fase, jogador, FAIXAS, inimigos = nova_partida()
-    camera_y, camera_ativa = CAMERA_INICIAL, False
+    """Jogo novo: fase 1, 3 vidas e mochila vazia."""
+    global vidas, mochila, fim_aviso
     vidas = Vidas()
+    mochila = Mochila()
+    fim_aviso = 0
+    carregar_fase(0)
     mudar_estado("jogo")
+
+
+def proxima_fase():
+    """Passa de fase levando as vidas e a mochila (com as moedas que sobraram)."""
+    if numero_fase + 1 < len(FASES):
+        carregar_fase(numero_fase + 1)
+        avisar(f"Fase {numero_fase + 1}!")
+    else:
+        mudar_estado("vitoria")
 
 
 def pausar():
@@ -337,12 +404,14 @@ def pausar():
 
 
 def continuar():
+    global fim_aviso
     # empurra o próximo surgimento de cada faixa pelo tempo parado,
     # para os inimigos não aparecerem todos de uma vez ao voltar
     duracao = pygame.time.get_ticks() - inicio_pausa
     for f in FAIXAS:
         f.proximo += duracao
     vidas.tempo_dano += duracao  # a proteção também fica parada durante a pausa
+    fim_aviso += duracao         # e o aviso na tela também
     mudar_estado("jogo")
 
 
@@ -410,12 +479,35 @@ while rodando:
         if (engolido or atingido) and vidas.perder_vida():
             if vidas.acabou():
                 mudar_estado("morte")
-            else:  # ainda tem vida: volta ao começo da fase
+            else:  # ainda tem vida: volta ao começo da fase (a mochila fica)
                 jogador.rect.topleft = fase.posicao_inicial()
                 camera_y = CAMERA_INICIAL
                 camera_ativa = False
+
+        # pega os itens em que encostou; se não couber na mochila, fica no chão
+        corpo = jogador.rect.inflate(-16, -16)
+        for item in [i for i in itens if corpo.colliderect(i.rect)]:
+            if mochila.adicionar(item.tipo):
+                itens.remove(item)
+                if item.tipo == "vem":
+                    avisar("Você pegou o cartão VEM!")
+        # bolos de rolo e camisas que completaram viram vida
+        for texto in mochila.aplicar_efeitos(vidas):
+            avisar(texto)
+
+        # recarga automática: basta chegar perto da banca com VEM e moedas
+        if (banca and not recarregado and banca.perto(jogador.rect)
+                and mochila.tem("vem") and mochila.tem("moeda", fase.passagem)):
+            mochila.gastar("moeda", fase.passagem)
+            recarregado = True
+
+        # o ônibus só leva quem recarregou o VEM
+        dica_embarque = False
         if estado == "jogo" and fase.chegou_no_fim(jogador.rect):
-            mudar_estado("vitoria")
+            if recarregado or not banca:
+                proxima_fase()
+            else:
+                dica_embarque = True
 
         desenhar_jogo()
 
