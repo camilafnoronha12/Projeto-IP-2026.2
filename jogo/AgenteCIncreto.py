@@ -12,6 +12,7 @@ pygame.display.set_caption("Agente CIncreto")
 relogio = pygame.time.Clock()
 CAMINHO = os.path.dirname(os.path.abspath(__file__))
 PASTA_ASSETS = os.path.join(CAMINHO, "assets")
+DEBUG_HITBOX = False
 
 # ---------- FASE ----------
 # O desenho das faixas (LAYOUT_UFPE) fica no mapa.py; a velocidade dos inimigos fica aqui
@@ -136,6 +137,7 @@ def criar_faixas(fase):
 
 class Jogador:
     QUADROS_POR_PASSO = 6  # a cada 6 frames do jogo troca o quadro da animação
+    HITBOX_PE_CABELUDO = (16, 36, 37, 25)
 
     def __init__(self, x, y):
         parado = self.carregar("perna_cabeluda.png")
@@ -154,6 +156,13 @@ class Jogador:
         self.rect = self.imagem.get_rect(topleft=(x, y))
         self.velocidade = 5
         self.eixo = "x"  # último eixo em que ele andou
+
+    @property
+    def hitbox(self):
+        dx, dy, w, h = self.HITBOX_PE_CABELUDO
+        if self.olhando == "esquerda":  # sprite espelhado: espelha o deslocamento
+            dx = self.rect.w - dx - w
+        return pygame.Rect(self.rect.x + dx, self.rect.y + dy, w, h)
 
     @staticmethod
     def carregar(nome):
@@ -196,7 +205,7 @@ class Jogador:
         elif dy:
             self.eixo = "y"
         # árvores, postes, prédio etc. bloqueiam: volta para onde estava
-        if fase.bloqueia(self.rect.inflate(-16, -16)):
+        if fase.bloqueia(self.hitbox):
             self.rect.topleft = (x0, y0)
 
         # animação: anda quando saiu do lugar, volta ao sprite parado quando para
@@ -299,6 +308,11 @@ def desenhar_jogo():
     protegido = agora - vidas.tempo_dano < vidas.tempo_protecao
     if not (protegido and estado == "jogo") or (agora // 100) % 2 == 0:
         jogador.desenhar(tela, cam)
+
+    # desenha a hitbox do jogador para facilitar os testes
+    if DEBUG_HITBOX:
+        pygame.draw.rect(tela, (255, 0, 0), jogador.hitbox.move(0, -cam), 2)
+
     if banca and banca.perto(jogador.rect):
         desenhar_balao(tela, texto_da_banca(), (banca.rect.centerx,
                                                 banca.rect.top - cam), fonte_balao)
@@ -473,7 +487,7 @@ while rodando:
         # a câmera engoliu o jogador ou um inimigo o atingiu
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
-            jogador.rect.inflate(-20, -20).colliderect(i.rect.inflate(-10, -10))
+            jogador.hitbox.colliderect(i.rect.inflate(-10, -10))
             for i in inimigos)
         # perder_vida() devolve False durante a proteção de 2 s depois de um dano
         if (engolido or atingido) and vidas.perder_vida():
