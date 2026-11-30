@@ -24,6 +24,7 @@ import pygame
 
 LARGURA, ALTURA = 1366, 720
 ALTURA_FAIXA = 72  # 720 / 72 = 10 faixas por tela
+TAMANHO_ITEM = 48  # tamanho aproximado de um coletável na tela
 
 # O cenário é desenhado numa imagem menor e depois ampliada 2x
 PIXEL = 2
@@ -497,15 +498,18 @@ class FaixaMapa:
 class Mapa:
     """Uma fase inteira, montada a partir de uma lista de letras."""
 
-    def __init__(self, nome, layout, velocidades):
+    def __init__(self, nome, layout, velocidades, itens=None, passagem=0):
         # layout: uma letra por faixa, de CIMA para BAIXO (como aparece na tela)
         self.nome = nome
         self.faixas = [FaixaMapa(LETRAS[letra], i * ALTURA_FAIXA)
                        for i, letra in enumerate(layout)]
         self.tipos = [f.tipo for f in self.faixas]
         self.velocidades = velocidades  # {tipo_de_faixa: (velocidade, intervalo)}
+        self.itens = itens or {}        # {tipo_de_item: quantos espalhar}
+        self.passagem = passagem        # moedas para recarregar o VEM
         self.direcoes = self._calcular_direcoes()
         self.obstaculos = []   # pygame.Rect (em pixels da tela) que bloqueiam
+        self.banca = None      # pygame.Rect da banca de recarga do VEM
         self._enfeites = []    # (y_base, funcao, argumentos)
         self._imagem = None
         self._planejar_cenario(random.Random(SEMENTE))
@@ -541,6 +545,34 @@ class Mapa:
                 resultado.append((faixa.rect.centery, self.direcoes[i],
                                   velocidade, intervalo, tipo_inimigo))
         return resultado
+
+    def posicoes_coletaveis(self):
+        """Lista com (tipo, x_centro, y_centro) de cada item da fase.
+
+        Os itens ficam no meio das faixas de grama, calçada, rua e ciclovia
+        (nas pistas eles correm o risco de ser atropelados), longe dos
+        obstáculos e uns dos outros. A 1ª camisa fica sempre numa pista.
+        A semente fixa faz os itens nascerem sempre nos mesmos lugares."""
+        rng = random.Random(SEMENTE + 2)
+        livres = [i for i, t in enumerate(self.tipos)
+                  if t in ("grama", "calcada", "rua", "ciclovia")]
+        pistas = [i for i in livres if _pista(self.tipos[i])]
+        posicoes = []
+        for tipo, quantidade in self.itens.items():
+            for n in range(quantidade):
+                faixas = pistas if tipo == "camisa" and n == 0 else livres
+                for _ in range(300):
+                    i = rng.choice(faixas)
+                    x = rng.randrange(90, LARGURA - 90)
+                    y = self.faixas[i].rect.centery
+                    area = pygame.Rect(0, 0, TAMANHO_ITEM + 60, TAMANHO_ITEM + 20)
+                    area.center = (x, y)
+                    perto_de_outro = any(abs(x - ox) < 120 and abs(y - oy) < ALTURA_FAIXA
+                                         for _, ox, oy in posicoes)
+                    if not self.bloqueia(area) and not perto_de_outro:
+                        posicoes.append((tipo, x, y))
+                        break
+        return posicoes
 
     # ---------- montagem do cenário ----------
     def _calcular_direcoes(self):
@@ -642,6 +674,12 @@ class Mapa:
         cx = LARG_P // 2
         yb = (fim + 1) * FAIXA_P - 3
         self._add(yb, _abrigo, cx, yb)  # sem hitbox: é o objetivo da fase
+        # banca de recarga do VEM à direita do abrigo (desenhada pelo
+        # coletaveis.py); só a parte de baixo bloqueia a passagem
+        self.banca = pygame.Rect((cx + 95) * PIXEL, (yb - 34) * PIXEL,
+                                 40 * PIXEL, 34 * PIXEL)
+        self.obstaculos.append(pygame.Rect(self.banca.x, self.banca.bottom - 16,
+                                           self.banca.w, 16))
         if fim > ini:
             yb_bus = fim * FAIXA_P - 3
             self._add(yb_bus, _onibus, cx - 205, yb_bus)
@@ -695,8 +733,12 @@ VELOCIDADES_UFPE = {
     "rua": (3, 1300),       # (velocidade, intervalo entre carros em ms)
     "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas)
 }
+# Quantos itens de cada tipo ficam espalhados pela fase
+ITENS_UFPE = {"moeda": 10, "vem": 1, "bolo": 4, "camisa": 3}
+PASSAGEM_UFPE = 5  # moedas para recarregar o VEM no ponto
 
 
 def fase_ufpe():
     """Fase 1: saindo do CIn até o ponto de ônibus (de baixo para cima)."""
-    return Mapa("UFPE", LAYOUT_UFPE, VELOCIDADES_UFPE)
+    return Mapa("UFPE", LAYOUT_UFPE, VELOCIDADES_UFPE,
+                itens=ITENS_UFPE, passagem=PASSAGEM_UFPE)
