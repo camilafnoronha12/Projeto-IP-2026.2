@@ -111,20 +111,10 @@ def carregar_bicicleta():
 
 
 def carregar_carro():
-    caminho = os.path.join(PASTA_ASSETS, "carro_1.png")
-    if os.path.exists(caminho):
-        img = pygame.image.load(caminho).convert_alpha()
-        return pygame.transform.scale(img, (130, 58))
-    # carro provisório, desenhado por código, até existir o carro_1.png
-    img = pygame.Surface((130, 58), pygame.SRCALPHA)
-    pygame.draw.rect(img, (200, 50, 50), (0, 16, 130, 34), border_radius=8)
-    pygame.draw.rect(img, (170, 40, 40), (28, 2, 66, 26), border_radius=8)
-    pygame.draw.rect(img, (160, 210, 240), (36, 7, 24, 16))
-    pygame.draw.rect(img, (160, 210, 240), (64, 7, 24, 16))
-    pygame.draw.circle(img, (20, 20, 20), (26, 50), 8)
-    pygame.draw.circle(img, (20, 20, 20), (104, 50), 8)
-    return img
-
+    nome = random.choice(["carro_1.png", "carro_2.png", "carro_3.png"])
+    caminho = os.path.join(PASTA_ASSETS, nome)
+    img = pygame.image.load(caminho).convert_alpha()
+    return pygame.transform.scale(img, (130, 58))
 
 IMAGENS_INIMIGO = {
     "bicicleta": carregar_bicicleta(),
