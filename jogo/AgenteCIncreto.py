@@ -11,6 +11,7 @@ pygame.display.set_caption("Agente CIncreto")
 relogio = pygame.time.Clock()
 CAMINHO = os.path.dirname(os.path.abspath(__file__))
 PASTA_ASSETS = os.path.join(CAMINHO, "assets")
+DEBUG_HITBOX = False
 
 # ---------- FASE ----------
 # O desenho das faixas (LAYOUT_UFPE) fica no mapa.py; a velocidade dos inimigos fica aqui
@@ -20,12 +21,15 @@ VELOCIDADES = {
 }
 ALTURA_MAPA = len(mapa.LAYOUT_UFPE) * mapa.ALTURA_FAIXA
 
-FATOR_INTERVALO = 1.3  # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
-FOLGA_MINIMA = 80      # espaço livre mínimo (px) entre dois inimigos da mesma faixa
+# multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
+FATOR_INTERVALO = 1.3
+# espaço livre mínimo (px) entre dois inimigos da mesma faixa
+FOLGA_MINIMA = 80
 MAPA_RECT = pygame.Rect(0, 0, LARGURA, ALTURA_MAPA)
 
 VELOCIDADE_CAMERA = 0.3   # quanto a câmera sobe sozinha por frame depois do 1º passo
-SUAVIZACAO_CAMERA = 0.08  # de 0 a 1: quanto menor, mais devagar a câmera acompanha o jogador
+# de 0 a 1: quanto menor, mais devagar a câmera acompanha o jogador
+SUAVIZACAO_CAMERA = 0.08
 CAMERA_INICIAL = float(ALTURA_MAPA - ALTURA)  # começa mostrando o fundo
 
 # ---------- MENU ----------
@@ -136,6 +140,7 @@ def criar_faixas(fase):
 
 class Jogador:
     QUADROS_POR_PASSO = 6  # a cada 6 frames do jogo troca o quadro da animação
+    HITBOX_PE_CABELUDO = (16, 36, 37, 25)
 
     def __init__(self, x, y):
         parado = self.carregar("perna_cabeluda.png")
@@ -154,6 +159,13 @@ class Jogador:
         self.rect = self.imagem.get_rect(topleft=(x, y))
         self.velocidade = 5
         self.eixo = "x"  # último eixo em que ele andou
+
+    @property
+    def hitbox(self):
+        dx, dy, w, h = self.HITBOX_PE_CABELUDO  # era self.HITBOX_PE
+        if self.olhando == "esquerda":  # sprite espelhado: espelha o deslocamento
+            dx = self.rect.w - dx - w
+        return pygame.Rect(self.rect.x + dx, self.rect.y + dy, w, h)
 
     @staticmethod
     def carregar(nome):
@@ -196,7 +208,7 @@ class Jogador:
         elif dy:
             self.eixo = "y"
         # árvores, postes, prédio etc. bloqueiam: volta para onde estava
-        if fase.bloqueia(self.rect.inflate(-16, -16)):
+        if fase.bloqueia(self.hitbox):
             self.rect.topleft = (x0, y0)
 
         # animação: anda quando saiu do lugar, volta ao sprite parado quando para
@@ -207,7 +219,8 @@ class Jogador:
         if dx or dy:
             self.passo += 1
             quadros = poses["andando"]
-            self.imagem = quadros[(self.passo // self.QUADROS_POR_PASSO) % len(quadros)]
+            self.imagem = quadros[(
+                self.passo // self.QUADROS_POR_PASSO) % len(quadros)]
         else:
             self.passo = 0
             self.imagem = poses["parado"]
@@ -255,6 +268,8 @@ def desenhar_jogo():
     if not (protegido and estado == "jogo") or (agora // 100) % 2 == 0:
         jogador.desenhar(tela, cam)
     vidas.desenhar(tela)
+    if DEBUG_HITBOX:  # (novo)
+        pygame.draw.rect(tela, (255, 0, 0), jogador.hitbox.move(0, -cam), 2)
 
 
 def escurecer_tela(cor):
@@ -277,7 +292,8 @@ def desenhar_opcoes(opcoes, y_inicial):
 def desenhar_tela_pausa():
     desenhar_jogo()
     escurecer_tela((0, 0, 0, 170))
-    texto_com_sombra("Pausado", fonte_titulo, (LARGURA // 2, ALTURA // 2 - 130))
+    texto_com_sombra("Pausado", fonte_titulo,
+                     (LARGURA // 2, ALTURA // 2 - 130))
     desenhar_opcoes(OPCOES_PAUSA, ALTURA // 2 - 10)
     texto_com_sombra("ESC continua  |  setas ou W/S escolhem  |  ENTER confirma",
                      fonte_dica, (LARGURA // 2, ALTURA - 50))
@@ -404,7 +420,7 @@ while rodando:
         # a câmera engoliu o jogador ou um inimigo o atingiu
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
-            jogador.rect.inflate(-20, -20).colliderect(i.rect.inflate(-10, -10))
+            jogador.hitbox.colliderect(i.rect.inflate(-10, -10))
             for i in inimigos)
         # perder_vida() devolve False durante a proteção de 2 s depois de um dano
         if (engolido or atingido) and vidas.perder_vida():
