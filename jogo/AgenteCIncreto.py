@@ -4,6 +4,7 @@ import random
 import mapa
 from vidas import Vidas
 from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
+from narracao import Narracao
 
 pygame.init()
 LARGURA, ALTURA = 1366, 720
@@ -22,11 +23,14 @@ VELOCIDADES = {
 }
 FASES = [mapa.fase_ufpe]  # as próximas fases entram aqui, na ordem
 
-FATOR_INTERVALO = 1.3  # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
-FOLGA_MINIMA = 80      # espaço livre mínimo (px) entre dois inimigos da mesma faixa
+# multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
+FATOR_INTERVALO = 1.3
+# espaço livre mínimo (px) entre dois inimigos da mesma faixa
+FOLGA_MINIMA = 80
 
 VELOCIDADE_CAMERA = 0.3   # quanto a câmera sobe sozinha por frame depois do 1º passo
-SUAVIZACAO_CAMERA = 0.08  # de 0 a 1: quanto menor, mais devagar a câmera acompanha o jogador
+# de 0 a 1: quanto menor, mais devagar a câmera acompanha o jogador
+SUAVIZACAO_CAMERA = 0.08
 DURACAO_AVISO = 2500      # ms que um aviso ("+1 vida!") fica na tela
 
 # ---------- MENU ----------
@@ -216,7 +220,8 @@ class Jogador:
         if dx or dy:
             self.passo += 1
             quadros = poses["andando"]
-            self.imagem = quadros[(self.passo // self.QUADROS_POR_PASSO) % len(quadros)]
+            self.imagem = quadros[(
+                self.passo // self.QUADROS_POR_PASSO) % len(quadros)]
         else:
             self.passo = 0
             self.imagem = poses["parado"]
@@ -229,18 +234,19 @@ def montar_mundo(fase):
     """O mapa inteiro é desenhado uma vez só; a câmera mostra um pedaço dele."""
     altura = len(fase.faixas) * mapa.ALTURA_FAIXA
     superficie = pygame.Surface((LARGURA, altura))
-    caminho = os.path.join(PASTA_ASSETS, "mapa", f"mapa_{fase.nome.lower()}.png")
+    caminho = os.path.join(PASTA_ASSETS, "mapa",
+                           f"mapa_{fase.nome.lower()}.png")
     if os.path.exists(caminho):
         desenho = pygame.image.load(caminho).convert()
-        superficie.blit(pygame.transform.scale(desenho, (LARGURA, altura)), (0, 0))
+        superficie.blit(pygame.transform.scale(
+            desenho, (LARGURA, altura)), (0, 0))
     else:
         fase.desenhar(superficie)
     return superficie
 
 
 def carregar_fase(numero):
-    """Monta a fase do zero: mapa, jogador no começo, inimigos e itens no chão.
-    Vidas e mochila NÃO são mexidas aqui: elas passam de uma fase para a outra."""
+
     global numero_fase, fase, jogador, FAIXAS, inimigos, itens, banca, mundo
     global ALTURA_MAPA, MAPA_RECT, CAMERA_INICIAL, camera_y, camera_ativa, recarregado
     numero_fase = numero
@@ -251,7 +257,8 @@ def carregar_fase(numero):
     CAMERA_INICIAL = float(ALTURA_MAPA - ALTURA)  # começa mostrando o fundo
     jogador = Jogador(*fase.posicao_inicial())
     FAIXAS, inimigos = criar_faixas(fase), []
-    itens = [Coletavel(tipo, x, y) for tipo, x, y in fase.posicoes_coletaveis()]
+    itens = [Coletavel(tipo, x, y)
+             for tipo, x, y in fase.posicoes_coletaveis()]
     banca = Banca(fase.banca) if fase.banca else None
     mundo = montar_mundo(fase)
     camera_y, camera_ativa = CAMERA_INICIAL, False
@@ -267,6 +274,7 @@ mochila = Mochila()
 aviso, fim_aviso = "", 0  # mensagem rápida no alto da tela e até quando aparece
 dica_embarque = False     # chegou no ônibus sem ter recarregado o VEM
 carregar_fase(0)
+narracao = Narracao(tela)
 
 OPCOES_PAUSA = ["Continuar", "Voltar ao menu"]
 OPCOES_MORTE = ["Jogar novamente", "Voltar ao menu"]
@@ -347,7 +355,8 @@ def desenhar_opcoes(opcoes, y_inicial):
 def desenhar_tela_pausa():
     desenhar_jogo()
     escurecer_tela((0, 0, 0, 170))
-    texto_com_sombra("Pausado", fonte_titulo, (LARGURA // 2, ALTURA // 2 - 130))
+    texto_com_sombra("Pausado", fonte_titulo,
+                     (LARGURA // 2, ALTURA // 2 - 130))
     desenhar_opcoes(OPCOES_PAUSA, ALTURA // 2 - 10)
     texto_com_sombra("ESC continua  |  setas ou W/S escolhem  |  ENTER confirma",
                      fonte_dica, (LARGURA // 2, ALTURA - 50))
@@ -364,7 +373,7 @@ def desenhar_tela_morte():
 
 
 def escolher_opcao(evento, quantidade):
-    """Navega pelas opções com teclado ou mouse; devolve o índice confirmado."""
+    # Navega pelas opções com teclado ou mouse; devolve o índice confirmado.
     global selecionada
     if evento.type == pygame.KEYDOWN:
         if evento.key in (pygame.K_UP, pygame.K_w):
@@ -393,7 +402,6 @@ def mudar_estado(novo):
 
 
 def iniciar_partida():
-    """Jogo novo: fase 1, 3 vidas e mochila vazia."""
     global vidas, mochila, fim_aviso
     vidas = Vidas()
     mochila = Mochila()
@@ -403,7 +411,6 @@ def iniciar_partida():
 
 
 def proxima_fase():
-    """Passa de fase levando as vidas e a mochila (com as moedas que sobraram)."""
     if numero_fase + 1 < len(FASES):
         carregar_fase(numero_fase + 1)
         avisar(f"Fase {numero_fase + 1}!")
@@ -436,6 +443,11 @@ while rodando:
             rodando = False
         elif estado == "menu":
             if evento.type == pygame.KEYDOWN:
+                narracao.reiniciar()
+                mudar_estado("narracao")
+        elif estado == "narracao":
+            if evento.type == pygame.KEYDOWN and evento.key in (
+                    pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                 iniciar_partida()
         elif estado == "jogo":
             if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
@@ -461,6 +473,10 @@ while rodando:
 
     if estado == "menu":
         desenhar_menu()
+
+    elif estado == "narracao":  # (novo)
+        if narracao.desenhar():
+            iniciar_partida()
 
     elif estado == "jogo":
         teclas = pygame.key.get_pressed()
