@@ -13,12 +13,12 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 ## Equipe e contribuições
 | Integrante | Responsabilidade |
 | --- | --- |
-| **Camila Alves** | Desenvolvimento do mapa e elaboração do relatório. |
-| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, menus, sons e capa|
+| **Camila Alves** | Desenvolvimento do mapa e elaboração do relatório |
+| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, menus, sons e capa |
 | **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração |
-| **Glucia Fleurie** | Sistema de vidas|
-| **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera|
-| **Eduardo Barbosa** | Mecânica do tubarão|
+| **Glucia Fleurie** | Sistema de vidas |
+| **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera |
+| **Eduardo Barbosa** | Mecânica do tubarão |
 
 ## Fases:
 
