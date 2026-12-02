@@ -39,6 +39,9 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 
 Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5 moedas para recarregar a passagem.
 
+## Mecânica
 
-
+**Movimentação.** Use as teclas de seta (↑ ↓ ← →) ou as teclas W, A, S, D para mover a Perna Cabeluda.
+**Vidas:** a Perna começa com 3. Perde uma ao encostar em um obstáculo ou ao sair da tela por baixo, e volta ao início da fase.
+**Game over:** quando as vidas acabam, a partida recomeça do zero.
 
