@@ -45,3 +45,17 @@ Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5
 - **Vidas:** a Perna começa com 3. Perde uma ao encostar em um obstáculo ou ao sair da tela por baixo, e volta ao início da fase.
 - **Game over:** quando as vidas acabam, a partida recomeça do zero.
 
+## Ferramentas e bibliotecas utilizadas
+
+| Ferramenta | Justificativa de uso |
+| --- | --- |
+| **Python** | Linguagem exigida pela disciplina, de sintaxe simples e com bom suporte a orientação a objetos. |
+| **PyGame** | Biblioteca principal do jogo: janela, desenho na tela, teclado, colisões, textos, controle de FPS e sons. Escolhida por ser a mais usada para jogos 2D em Python, fácil de aprender e bem documentada. |
+| **random** | Gera a aleatoriedade do jogo, como o surgimento dos carros e a distribuição dos itens pelo mapa. |
+| **math** | Usada nas animações dos coletáveis. |
+| **os** | Responsável por montar os caminhos das imagens e dos sons, para o jogo rodar em qualquer computador. |
+| **VS Code** | Editor usado para escrever, rodar e testar o código, com terminal integrado e integração com o Git. |
+| **Git e GitHub** | Utilizados para o controle de versão e colaboração da equipe, com histórico das alterações e uso de branches para integrar as partes de cada um. |
+| **Krita** | Programa gratuito de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
+
+
