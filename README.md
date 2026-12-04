@@ -57,5 +57,6 @@ Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5
 | **VS Code** | Editor usado para escrever, rodar e testar o código, com terminal integrado e integração com o Git. |
 | **Git e GitHub** | Utilizados para o controle de versão e colaboração da equipe, com histórico das alterações e uso de branches para integrar as partes de cada um. |
 | **Krita** | Programa gratuito de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
+| **opencv** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
 
 
