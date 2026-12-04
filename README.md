@@ -13,7 +13,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 ## Equipe e contribuições
 | Integrante | Responsabilidade |
 | --- | --- |
-| **Camila Alves** | Desenvolvimento do mapa e elaboração do relatório |
+| **Camila Alves** | Desenvolvimento do mapa, integração da dificuldade dos niveis e elaboração do relatório |
 | **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, animação do personagem, menus, sons, capa, implementação dos vídeos entre fases|
 | **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração, animação do vídeo |
 | **Glucia Fleurie** | Sistema de vidas |
