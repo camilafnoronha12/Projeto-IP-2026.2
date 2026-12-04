@@ -1,3 +1,4 @@
+#antes de iniciar essa versão lembre de instalar o opencv-python com o comando <<pip install pygame opencv-python>>
 import pygame
 import os
 import random
@@ -7,6 +8,7 @@ from vidas import Vidas
 from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
 from narracao import Narracao
 from sons import Sons
+from video import Video
 
 pygame.mixer.pre_init(44100, -16, 2, 512)  # menos atraso nos efeitos
 pygame.init()
@@ -268,7 +270,9 @@ def carregar_fase(numero):
     recarregado = False  # o VEM já foi recarregado nesta fase?
 
 
-estado = "menu"  # "menu", "jogo", "pausa", "morte" ou "vitoria"
+estado = "menu"  # "menu", "narracao", "video", "jogo", "pausa", "morte" ou "vitoria"
+video = None
+proxima_fase_pendente = None
 selecionada = 0  # opção destacada nas telas de pausa e de morte
 botoes = []      # retângulos das opções desenhadas, para o mouse
 inicio_pausa = 0
@@ -445,6 +449,8 @@ def mudar_estado(novo):
     botoes.clear()
     if novo == "menu":
         sons.musica("menu")
+    elif novo == "video":
+        sons.musica(None)  # vídeo de introdução sem música de fundo
     elif novo == "jogo":
         sons.musica("jogo")  # ao voltar da pausa, continua de onde parou
     elif novo == "morte":
@@ -464,11 +470,59 @@ def iniciar_partida():
     mudar_estado("jogo")
 
 
-def proxima_fase():
-    if numero_fase + 1 < len(FASES):
-        carregar_fase(numero_fase + 1)
+def iniciar_video(proxima):
+    """Toca o vídeo entre a fase UFPE e a fase Boa Viagem."""
+    global video, proxima_fase_pendente
+
+    caminho_video = os.path.join(PASTA_ASSETS, "videos", "fase1.mp4")
+    print("\n[VIDEO] Caminho:", caminho_video)
+    print("[VIDEO] Arquivo existe:", os.path.isfile(caminho_video))
+
+    video = Video(caminho_video, (LARGURA, ALTURA))
+
+    # Se não conseguir abrir o arquivo, não bloqueia a progressão do jogo.
+    if video.terminou:
+        print("[VIDEO] Não foi possível abrir o vídeo. Indo para a próxima fase.")
+        video = None
+        carregar_fase(proxima)
         avisar(f"Fase {numero_fase + 1}!")
         sons.tocar("fase")
+        mudar_estado("jogo")
+        return
+
+    proxima_fase_pendente = proxima
+    mudar_estado("video")
+
+
+def finalizar_video():
+    """Encerra o vídeo e só então carrega a próxima fase."""
+    global video, proxima_fase_pendente
+
+    if video is not None:
+        video.parar()
+        video = None
+
+    if proxima_fase_pendente is not None:
+        carregar_fase(proxima_fase_pendente)
+        proxima_fase_pendente = None
+
+    avisar(f"Fase {numero_fase + 1}!")
+    sons.tocar("fase")
+    mudar_estado("jogo")
+
+
+def proxima_fase():
+    if numero_fase + 1 < len(FASES):
+        proxima = numero_fase + 1
+
+        # O vídeo é exclusivo da transição UFPE (índice 0) -> Boa Viagem.
+        if numero_fase == 0:
+            iniciar_video(proxima)
+        else:
+            carregar_fase(proxima)
+            avisar(f"Fase {numero_fase + 1}!")
+            sons.tocar("fase")
+            mudar_estado("jogo")
     else:
         mudar_estado("vitoria")
 
@@ -520,6 +574,10 @@ while rodando:
             if evento.type == pygame.KEYDOWN and evento.key in (
                     pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                 iniciar_partida()
+        elif estado == "video":
+            if evento.type == pygame.KEYDOWN and evento.key in (
+                    pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
+                finalizar_video()
         elif estado == "jogo":
             if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
                 pausar()
@@ -545,9 +603,13 @@ while rodando:
     if estado == "menu":
         desenhar_menu()
 
-    elif estado == "narracao":  # (novo)
+    elif estado == "narracao":
         if narracao.desenhar():
             iniciar_partida()
+
+    elif estado == "video":
+        if video is not None and video.desenhar(tela):
+            finalizar_video()
 
     elif estado == "jogo":
         teclas = pygame.key.get_pressed()
