@@ -21,6 +21,8 @@ sons = Sons()
 CAMINHO = os.path.dirname(os.path.abspath(__file__))
 PASTA_ASSETS = os.path.join(CAMINHO, "assets")
 DEBUG_HITBOX = False
+# inimigos grandes batem no CORPO da Perna, não só no pé (mais difícil de escapar)
+INIMIGOS_GRANDES = ("onibus",)
 
 # ---------- FASE ----------
 # O desenho das faixas (LAYOUT_UFPE) fica no mapa.py; a velocidade dos inimigos fica aqui
@@ -29,7 +31,11 @@ VELOCIDADES = {
     "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas em ms)
     "faixa_onibus": (2, 3200),  # (velocidade, intervalo entre ônibus em ms)
 }
-FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]  # as próximas fases entram aqui, na ordem
+FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]
+# fases mais difíceis trocam algumas velocidades (o número é a posição em FASES)
+VELOCIDADES_FASE = {
+    1: fase_boa_viagem.VELOCIDADES_BOA_VIAGEM,  # fase 2: carros, bikes e ônibus mais rápidos
+}  # as próximas fases entram aqui, na ordem
 
 # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
 FATOR_INTERVALO = 1.3
@@ -72,7 +78,8 @@ def desenhar_menu():
 
 
 class Inimigo:
-    def __init__(self, y, direcao, velocidade, imagem):
+    def __init__(self, y, direcao, velocidade, imagem, tipo=""):
+        self.tipo = tipo  # "carro", "bicicleta", "onibus"...
         # vira a imagem para o lado em que ele anda
         self.imagem = imagem if direcao > 0 else pygame.transform.flip(
             imagem, True, False)
@@ -93,8 +100,9 @@ class Inimigo:
 
 
 class Faixa:
-    def __init__(self, y, direcao, velocidade, intervalo, imagens):
+    def __init__(self, y, direcao, velocidade, intervalo, imagens, tipo=""):
         self.y, self.direcao, self.velocidade = y, direcao, velocidade
+        self.tipo = tipo
         self.intervalo = intervalo  # intervalo entre os inimigos surgindo
         self.imagens = imagens      # modelos possíveis: cada inimigo sorteia um
         self.proximo = 0            # quando nasce o próximo
@@ -103,7 +111,7 @@ class Faixa:
         if agora >= self.proximo:
             imagem = random.choice(self.imagens)  # um modelo por inimigo
             inimigos.append(Inimigo(self.y, self.direcao,
-                            self.velocidade, imagem))
+                            self.velocidade, imagem, self.tipo))
             # randomiza para os inimigos surgirem de forma irregular
             espera = random.randint(
                 int(self.intervalo * 0.7), int(self.intervalo * 1.5))
@@ -137,7 +145,7 @@ IMAGENS_INIMIGO = {
 def criar_faixas(fase):
     """Cria as Faixas de inimigos nos lugares que o mapa indica."""
     return [Faixa(y, direcao, velocidade, intervalo * FATOR_INTERVALO,
-                  IMAGENS_INIMIGO[tipo])
+                  IMAGENS_INIMIGO[tipo], tipo)
             for y, direcao, velocidade, intervalo, tipo in fase.faixas_inimigos()]
 
 
@@ -169,6 +177,15 @@ class Jogador:
         if self.olhando == "esquerda":  # sprite espelhado: espelha o deslocamento
             dx = self.rect.w - dx - w
         return pygame.Rect(self.rect.x + dx, self.rect.y + dy, w, h)
+
+    @property
+    def corpo(self):
+        """A Perna inteira (a perna + o pé), usada contra inimigos grandes."""
+        dx, w = 20, 21  # onde fica a perna dentro do desenho de 60x60
+        if self.olhando == "esquerda":
+            dx = self.rect.w - dx - w
+        perna = pygame.Rect(self.rect.x + dx, self.rect.y + 4, w, 52)
+        return perna.union(self.hitbox)
 
     @staticmethod
     def carregar(nome):
@@ -254,7 +271,8 @@ def carregar_fase(numero):
     global canal
     numero_fase = numero
     fase = FASES[numero]()
-    fase.velocidades = VELOCIDADES  # vale a velocidade do jogo, não a do mapa
+    # vale a velocidade do jogo; a fase pode ter as suas (VELOCIDADES_FASE)
+    fase.velocidades = {**VELOCIDADES, **VELOCIDADES_FASE.get(numero, {})}
     ALTURA_MAPA = len(fase.faixas) * mapa.ALTURA_FAIXA
     MAPA_RECT = pygame.Rect(0, 0, LARGURA, ALTURA_MAPA)
     CAMERA_INICIAL = float(ALTURA_MAPA - ALTURA)  # começa mostrando o fundo
@@ -363,6 +381,7 @@ def desenhar_jogo():
     # desenha a hitbox do jogador para facilitar os testes
     if DEBUG_HITBOX:
         pygame.draw.rect(tela, (255, 0, 0), jogador.hitbox.move(0, -cam), 2)
+        pygame.draw.rect(tela, (0, 200, 255), jogador.corpo.move(0, -cam), 1)
 
     if banca and banca.perto(jogador.rect):
         desenhar_balao(tela, texto_da_banca(), (banca.rect.centerx,
@@ -648,7 +667,8 @@ while rodando:
         # a câmera engoliu o jogador ou um inimigo o atingiu
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
-            jogador.hitbox.colliderect(i.rect.inflate(-10, -10))
+            (jogador.corpo if i.tipo in INIMIGOS_GRANDES else jogador.hitbox)
+            .colliderect(i.rect.inflate(-10, -10))
             for i in inimigos)
         # perder_vida() devolve False durante a proteção de 2 s depois de um dano
         if (engolido or atingido or afogado) and vidas.perder_vida():
