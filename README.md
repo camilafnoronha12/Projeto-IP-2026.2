@@ -14,11 +14,11 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | Integrante | Responsabilidade |
 | --- | --- |
 | **Camila Alves** | Desenvolvimento do mapa e elaboração do relatório |
-| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, animação do personagem, menus, sons e capa |
-| **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração |
+| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, animação do personagem, menus, sons, capa, implementação dos vídeos entre fases|
+| **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração, animação do vídeo |
 | **Glucia Fleurie** | Sistema de vidas |
 | **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera |
-| **Eduardo Barbosa** | Integração das cutsceanes |
+| **Eduardo Barbosa** | - |
 
 ## Fases
 
