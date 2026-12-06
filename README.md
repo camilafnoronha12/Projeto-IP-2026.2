@@ -79,3 +79,20 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 ### Tuplas
 Armazenam posições na tela e cores no padrão RGB.
 
+## Galeria do Projeto
+
+## Como Instalar e Rodar
+1. Tenha o **Python 3** instalado.
+2. Clone o repositório:
+   ```bash
+   git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
+   cd Projeto-IP-2026.2
+   ```
+3. Instale as bibliotecas:
+   ```bash
+   pip install pygame opencv-python
+   ```
+4. Rode o jogo:
+   ```bash
+   python jogo/AgenteCIncreto.py
+   ```
