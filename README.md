@@ -45,7 +45,7 @@ Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5
 - **Vidas:** a Perna começa com 3. Perde uma ao encostar em um obstáculo ou ao sair da tela por baixo, e volta ao início da fase.
 - **Game over:** quando as vidas acabam, a partida recomeça do zero.
 
-## Ferramentas e bibliotecas utilizadas
+## Ferramentas e Bibliotecas Utilizadas
 
 | Ferramenta | Justificativa de uso |
 | --- | --- |
@@ -58,5 +58,28 @@ Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5
 | **Git e GitHub** | Utilizados para o controle de versão e colaboração da equipe, com histórico das alterações e uso de branches para integrar as partes de cada um. |
 | **Krita** | Programa Open source de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
 | **opencv** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
+
+## Conceitos da Disciplina Aplicados
+
+### Programação Orientada a Objetos
+O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`.
+
+### Condicionais
+Controlam as telas do jogo, as colisões e a coleta de itens.
+
+### Laços de repetição
+O `while` mantém o jogo rodando e os `for` percorrem inimigos e itens.
+
+### Funções
+Organizam ações como `iniciar_partida()`, `proxima_fase()` e `pausar()`.
+
+### Listas e Dicionários
+As listas guardam inimigos e itens na tela; os dicionários contam os coletáveis na `Mochila`.
+
+### Tuplas
+Armazenam posições na tela e cores no padrão RGB.
+
+### Modularização
+O código é dividido em arquivos como `mapa.py`, `coletaveis.py`, `vidas.py` e `sons.py`.
 
 
