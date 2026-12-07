@@ -25,7 +25,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | Fase | Cenário | Obstáculos | Descrição |
 | :---: | --- | --- | --- |
 | **1** | Centro de Informática (UFPE) | Estudantes de bicicleta e carros passando pelas ruas | A jornada começa no CIn. Fase mais tranquila, para o jogador aprender os controles. |
-| **2** | Boa Viagem | Carros, ônibus e tubarões | A Perna chega à orla mais famosa do Recife, onde os tubarões não são só lenda. A dificuldade aumenta. |
+| **2** | Boa Viagem | Carros, ônibus, bicicletas e canais com troncos | A Perna desce na orla e atravessa a cidade, à noite, até o aeroporto. A dificuldade aumenta. |
 | **3** | Cannes | Carros, bloquinho de carnaval, fotógrafos e fãs | A fase mais difícil: a Perna precisa atravessar as ruas de Cannes, onde até um bloquinho de carnaval apareceu, para chegar ao tapete vermelho. 
 
 ## Coletáveis
@@ -33,11 +33,10 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 Os itens coletados vão para a **mochila**, que aparece no canto da tela com a quantidade de cada um. A mochila acompanha o jogador de uma fase para a outra e só é zerada no game over.
 
 -  **Moeda:** Acumulativa. Usada para pagar a passagem de ônibus
--  **Cartão VEM:** necessário para recarregar a passagem e pegar o ônibus
+-  **Cartão VEM (fase 1):** com ele e 5 moedas, recarrega a passagem na banca e pega o ônibus
+-  **Passagem de avião (fase 2):** com ela e 10 moedas, embarca no aeroporto rumo a Cannes
 -  **Bolo de rolo:** juntando 3, recupera uma vida
 -  **Camisa da Pitombeira:** juntando 3, ganha um coração extra
-
-Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5 moedas para recarregar a passagem.
 
 ## Mecânica
 
