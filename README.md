@@ -103,7 +103,7 @@ Armazenam posições na tela e cores no padrão RGB.
    git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
    cd Projeto-IP-2026.2
    ```
-3. Instale as bibliotecas:
+3. Instale as bibliotecas **Pygame** (usada para rodar o jogo) e **OpenCV** (usada para os vídeos entre as fases)::
    ```bash
    pip install pygame opencv-python
    ```
