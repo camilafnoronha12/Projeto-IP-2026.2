@@ -31,11 +31,11 @@ VELOCIDADES = {
     "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas em ms)
     "faixa_onibus": (2, 3200),  # (velocidade, intervalo entre ônibus em ms)
 }
-FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]
+FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]  # as próximas fases entram aqui, na ordem
 # fases mais difíceis trocam algumas velocidades (o número é a posição em FASES)
 VELOCIDADES_FASE = {
     1: fase_boa_viagem.VELOCIDADES_BOA_VIAGEM,  # fase 2: carros, bikes e ônibus mais rápidos
-}  # as próximas fases entram aqui, na ordem
+}
 
 # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
 FATOR_INTERVALO = 1.3
@@ -180,11 +180,13 @@ class Jogador:
 
     @property
     def corpo(self):
-        """A Perna inteira (a perna + o pé), usada contra inimigos grandes."""
+        """Metade de baixo da perna + o pé, usada contra inimigos grandes (ônibus).
+        Não usa a pontinha de cima da perna: encostar só a ponta não tira vida."""
         dx, w = 20, 21  # onde fica a perna dentro do desenho de 60x60
+        topo = 30       # de onde a área começa (0 = pontinha de cima da perna)
         if self.olhando == "esquerda":
             dx = self.rect.w - dx - w
-        perna = pygame.Rect(self.rect.x + dx, self.rect.y + 4, w, 52)
+        perna = pygame.Rect(self.rect.x + dx, self.rect.y + topo, w, 56 - topo)
         return perna.union(self.hitbox)
 
     @staticmethod
