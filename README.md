@@ -96,20 +96,23 @@ Armazenam posições na tela e cores no padrão RGB.
 
 
 ## Como Instalar e Rodar
-1. Tenha o **Python 3.10 a 3.13** instalado. Para conferir a versão:
+
+Abra o **terminal do VS Code** (**Terminal → New Terminal**) e siga os passos:
+
+1. Confira se tem o **Python 3.10 ou mais recente**:
  ```bash
    python --version
    ```
->>Evite a versão 3.14 ou superior, pois a biblioteca gráfica pode dar erros de compatibilidade nelas).
-2. Clone o repositório:
+2. Clone o repositório e entre na pasta::
    ```bash
    git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
    cd Projeto-IP-2026.2
    ```
-3. Instale as bibliotecas **Pygame** (usada para rodar o jogo) e **OpenCV** (usada para os vídeos entre as fases)::
+3. Instale as bibliotecas **Pygame CE** (usada para rodar o jogo) e **OpenCV** (usada para os vídeos entre as fases)::
    ```bash
-   pip install pygame opencv-python
+   pip install pygame-ce opencv-python
    ```
+   > Use o `pygame-ce` em vez do `pygame` comum, que dá erro nas versões mais novas do Python. Se já tiver o `pygame` instalado, remova antes com `pip uninstall pygame`.
 4. Rode o jogo:
    ```bash
    python jogo/AgenteCIncreto.py
