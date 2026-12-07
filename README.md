@@ -82,6 +82,11 @@ Armazenam posições na tela e cores no padrão RGB.
 ## Desafios e Lições Aprendidas
 
 ## Galeria do Projeto
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/eb33e7d2-0a75-4821-b08c-c5188713f309" />
+<img width="1280" height="673" alt="image" src="https://github.com/user-attachments/assets/0cee21cd-b30b-4d13-85f5-327af22cac4b" />
+
+
 
 ## Como Instalar e Rodar
 1. Tenha o **Python 3** instalado.
