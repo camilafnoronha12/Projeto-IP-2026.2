@@ -60,22 +60,22 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 
 ## Conceitos da Disciplina Aplicados
 
-### Programação Orientada a Objetos
+### 🔹Programação Orientada a Objetos
 O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`.
 
-### Condicionais
+### 🔹Condicionais
 Controlam as telas do jogo, as colisões e a coleta de itens.
 
-### Laços de repetição
+### 🔹Laços de repetição
 O `while` mantém o jogo rodando e os `for` percorrem inimigos e itens.
 
-### Funções
+### 🔹Funções
 Organizam ações como `iniciar_partida()`, `proxima_fase()` e `pausar()`.
 
-### Listas e Dicionários
+### 🔹Listas e Dicionários
 As listas guardam inimigos e itens na tela; os dicionários contam os coletáveis na `Mochila`.
 
-### Tuplas
+### 🔹Tuplas
 Armazenam posições na tela e cores no padrão RGB.
 
 ## Desafios e Lições Aprendidas
