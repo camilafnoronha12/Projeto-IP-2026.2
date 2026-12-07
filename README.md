@@ -13,12 +13,12 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 ## Equipe e contribuições
 | Integrante | Responsabilidade |
 | --- | --- |
-| **Camila Alves** | Desenvolvimento do mapa e elaboração do relatório |
-| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, menus, sons e capa |
-| **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração |
+| **Camila Alves** | Desenvolvimento do mapa, integração da dificuldade dos niveis e elaboração do relatório |
+| **Lucas Araujo** | Estrutura principal do jogo, integração dos códigos, pixel art, animação do personagem, menus, sons, capa, implementação dos vídeos entre fases|
+| **Lucas Alves** | Cenário, colisões e hitbox, inimigos e tela de narração, animação do vídeo |
 | **Glucia Fleurie** | Sistema de vidas |
 | **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera |
-| **Eduardo Barbosa** | Mecânica do tubarão |
+| **Eduardo Barbosa** | - |
 
 ## Fases
 
@@ -45,3 +45,62 @@ Na fase 1, para pegar o ônibus é preciso chegar à banca com o cartão VEM e 5
 - **Vidas:** a Perna começa com 3. Perde uma ao encostar em um obstáculo ou ao sair da tela por baixo, e volta ao início da fase.
 - **Game over:** quando as vidas acabam, a partida recomeça do zero.
 
+## Ferramentas e Bibliotecas Utilizadas
+
+| Ferramenta | Justificativa de uso |
+| --- | --- |
+| **Python** | Linguagem exigida pela disciplina, de sintaxe simples e com bom suporte a orientação a objetos. |
+| **PyGame** | Biblioteca principal do jogo: janela, desenho na tela, teclado, colisões, textos, controle de FPS e sons. Escolhida por ser a mais usada para jogos 2D em Python, fácil de aprender e bem documentada. |
+| **random** | Gera a aleatoriedade do jogo, como o surgimento dos carros e a distribuição dos itens pelo mapa. |
+| **math** | Usada para cálculos matemáticos de forma simples, como nas animações dos coletáveis. |
+| **os** | Organiza os caminhos dos arquivos de imagem e som, para o jogo rodar em qualquer computador. |
+| **VS Code** | Editor usado para escrever, rodar e testar o código, com terminal integrado e integração com o Git. |
+| **Git e GitHub** | Utilizados para o controle de versão e colaboração da equipe, com histórico das alterações e uso de branches para integrar as partes de cada um. |
+| **Krita** | Programa Open source de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
+| **opencv** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
+
+## Conceitos da Disciplina Aplicados
+
+### Programação Orientada a Objetos
+O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`.
+
+### Condicionais
+Controlam as telas do jogo, as colisões e a coleta de itens.
+
+### Laços de repetição
+O `while` mantém o jogo rodando e os `for` percorrem inimigos e itens.
+
+### Funções
+Organizam ações como `iniciar_partida()`, `proxima_fase()` e `pausar()`.
+
+### Listas e Dicionários
+As listas guardam inimigos e itens na tela; os dicionários contam os coletáveis na `Mochila`.
+
+### Tuplas
+Armazenam posições na tela e cores no padrão RGB.
+
+## Desafios e Lições Aprendidas
+
+## Galeria do Projeto
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/eb33e7d2-0a75-4821-b08c-c5188713f309" />
+<img width="1280" height="673" alt="image" src="https://github.com/user-attachments/assets/0cee21cd-b30b-4d13-85f5-327af22cac4b" />
+<img width="1366" height="720" alt="image" src="https://github.com/user-attachments/assets/3074c8d6-7fc9-427c-b48e-f86e0a99af59" />
+
+
+
+## Como Instalar e Rodar
+1. Tenha o **Python 3** instalado.
+2. Clone o repositório:
+   ```bash
+   git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
+   cd Projeto-IP-2026.2
+   ```
+3. Instale as bibliotecas:
+   ```bash
+   pip install pygame opencv-python
+   ```
+4. Rode o jogo:
+   ```bash
+   python jogo/AgenteCIncreto.py
+   ```
