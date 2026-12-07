@@ -79,6 +79,8 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 ### Tuplas
 Armazenam posições na tela e cores no padrão RGB.
 
+## Desafios e Lições Aprendidas
+
 ## Galeria do Projeto
 
 ## Como Instalar e Rodar
