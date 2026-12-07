@@ -94,7 +94,10 @@ Armazenam posições na tela e cores no padrão RGB.
 
 
 ## Como Instalar e Rodar
-1. Tenha o **Python 3** instalado.
+1. Tenha o **Python 3.10 a 3.13** instalado. Para conferir a versão:
+ ```bash
+   python --version
+   ```
 2. Clone o repositório:
    ```bash
    git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
