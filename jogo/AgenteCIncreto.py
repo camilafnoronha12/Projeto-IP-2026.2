@@ -1,5 +1,6 @@
 #antes de iniciar essa versão lembre de instalar o opencv-python com o comando <<pip install pygame opencv-python>>
 import pygame
+import math
 import os
 import random
 import mapa
@@ -319,16 +320,21 @@ def alternar_tela_cheia():
     tela_cheia = not tela_cheia
 
 
-def desenhar_botao_tela_cheia():
-    em_cima = BOTAO_TELA_CHEIA.collidepoint(pygame.mouse.get_pos())
-    fundo = pygame.Surface(BOTAO_TELA_CHEIA.size, pygame.SRCALPHA)
+def desenhar_fundo_botao(botao):
+    """Desenha o quadrado do botão e devolve a cor do ícone (amarelo com o mouse em cima)."""
+    em_cima = botao.collidepoint(pygame.mouse.get_pos())
+    fundo = pygame.Surface(botao.size, pygame.SRCALPHA)
     pygame.draw.rect(fundo, (20, 16, 32, 220 if em_cima else 160),
                      fundo.get_rect(), border_radius=8)
     pygame.draw.rect(fundo, (255, 255, 255, 120), fundo.get_rect(), 2,
                      border_radius=8)
-    tela.blit(fundo, BOTAO_TELA_CHEIA)
+    tela.blit(fundo, botao)
+    return (255, 220, 80) if em_cima else (255, 255, 255)
+
+
+def desenhar_botao_tela_cheia():
+    cor = desenhar_fundo_botao(BOTAO_TELA_CHEIA)
     # ícone: quatro cantos que apontam para dentro (entrar) ou para fora (sair)
-    cor = (255, 220, 80) if em_cima else (255, 255, 255)
     cx, cy = BOTAO_TELA_CHEIA.center
     distancia, sentido = (5, 1) if tela_cheia else (12, -1)
     for sx in (-1, 1):
@@ -336,6 +342,29 @@ def desenhar_botao_tela_cheia():
             x, y = cx + sx * distancia, cy + sy * distancia
             pygame.draw.line(tela, cor, (x, y), (x + sx * sentido * 7, y), 3)
             pygame.draw.line(tela, cor, (x, y), (x, y + sy * sentido * 7), 3)
+
+
+# ---------- SOM ----------
+# fica à esquerda do botão de tela cheia (o canto esquerdo é das vidas)
+BOTAO_MUDO = BOTAO_TELA_CHEIA.move(-(BOTAO_TELA_CHEIA.width + 8), 0)
+
+
+def desenhar_botao_mudo():
+    cor = desenhar_fundo_botao(BOTAO_MUDO)
+    # ícone: alto-falante com ondas (som ligado) ou com um X (mudo)
+    cx, cy = BOTAO_MUDO.center
+    pygame.draw.polygon(tela, cor, [
+        (cx - 14, cy - 5), (cx - 8, cy - 5), (cx, cy - 12),
+        (cx, cy + 12), (cx - 8, cy + 5), (cx - 14, cy + 5)])
+    if sons.mudo:
+        pygame.draw.line(tela, cor, (cx + 5, cy - 6), (cx + 15, cy + 6), 3)
+        pygame.draw.line(tela, cor, (cx + 5, cy + 6), (cx + 15, cy - 6), 3)
+    else:
+        # duas ondas em arco (linhas ligando pontos do arco ficam sem falhas)
+        for raio in (8, 14):
+            pontos = [(cx - 1 + raio * math.cos(a / 10),
+                       cy + raio * math.sin(a / 10)) for a in range(-7, 8)]
+            pygame.draw.lines(tela, cor, False, pontos, 3)
 
 
 def avisar(texto):
@@ -579,8 +608,12 @@ while rodando:
                 and BOTAO_TELA_CHEIA.collidepoint(evento.pos)):
             alternar_tela_cheia()
             continue
-        # tecla M liga/desliga todo o som
+        # tecla M ou clique no botão do alto-falante liga/desliga todo o som
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_m:
+            sons.alternar_mudo()
+            continue
+        if (evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1
+                and BOTAO_MUDO.collidepoint(evento.pos)):
             sons.alternar_mudo()
             continue
 
@@ -727,6 +760,7 @@ while rodando:
                          fonte_menu, (LARGURA // 2, ALTURA // 2 + 40))
 
     desenhar_botao_tela_cheia()
+    desenhar_botao_mudo()
     pygame.display.flip()
     relogio.tick(60)
 pygame.quit()
