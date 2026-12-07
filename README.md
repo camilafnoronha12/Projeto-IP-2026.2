@@ -79,6 +79,11 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 Armazenam posições na tela e cores no padrão RGB.
 
 ## Desafios e Lições Aprendidas
+### Maior Erro
+
+### Maior Desafio
+
+### Lições Aprendidas
 
 ## Galeria do Projeto
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
