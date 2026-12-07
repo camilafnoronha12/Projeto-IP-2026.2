@@ -2,22 +2,39 @@ import pygame
 FRASE_INTRO = "Há algum tempo, num campus não tão distante..."
 TEXTO = [  # cada item é um parágrafo (quebra automática); "" = linha em branco
     "EPISÓDIO I",
-    "A TRAVESSIA",
+    "PASSAGEM PARA BOA VIAGEM",
     "",
-    "Trocar isso aqui pela narração "
-    "o jogo: onde a história acontece, quem é o personagem e qual é o "
-    "objetivo.",
+    "A perna cabeluda se levantou e agora está andando pelas ruas do Recife! "
+    "Ela irá embarcar em uma longa jornada para receber seu devido reconhecimento. "
+    "O objetivo? Ir até Cannes e pegar o que é seu por direito: o prêmio de melhor ator!",
     "",
-    "Cada item da lista TEXTO é um parágrafo, e as linhas são quebradas ",
+    "Ela quer a sua ajuda para chegar até lá. Guie-a para que não seja machucada "
+    "pelos obstáculos e consiga andar pelo Recife de forma segura!",
     "",
-    "Quanto mais texto, mais tempo dura a narração. Ela termina sozinha, "
-    "e ENTER pula a qualquer momento.",
+    "O primeiro passo é chegar até o bairro de Boa Viagem. Ela sairá do Centro de "
+    "Informática da UFPE e você, caro jogador, terá que ajudá-la a coletar 5 moedas "
+    "e a adquirir um cartão VEM!",
+    "Após isso, recarregue o VEM na banca e embarque no ônibus!",
 ]
 
-# ---------- AJUSTES ----------
+# narração que aparece depois do vídeo do ônibus, antes da fase 2
+FRASE_INTRO_FASE2 = "Pouco tempo depois, numa praia não tão distante..."
+TEXTO_FASE2 = [
+    "EPISÓDIO II",
+    "RUMO A CANNES",
+    "",
+    "Você conseguiu guiar a perna cabeluda até Boa Viagem! "
+    "Mas a jornada ainda não acabou, e daqui em diante os desafios serão mais difíceis.",
+    "",
+    "Agora você terá que ajudá-la a coletar um passaporte e uma passagem de avião. "
+    "Só com os dois ela poderá embarcar no avião rumo a Cannes!",
+    "",
+    "Cuidado com os ônibus e com o canal: na água, só dá para atravessar em cima dos troncos!",
+]
+# AJUSTES
 COR_TEXTO = (255, 216, 0)
 COR_INTRO = (75, 190, 255)
-VELOCIDADE = 1.4      # pixels por quadro na base da tela: maior = mais rápido
+VELOCIDADE = 0.9     # pixels por quadro na base da tela: maior = mais rápido
 INTRO_QUADROS = 300   # duração da frase azul (60 quadros = 1 segundo)
 LARGURA_TEXTO = 760   # largura máxima de uma linha na base da tela (px)
 INCLINACAO = 0.3
@@ -41,7 +58,7 @@ def quebrar_linhas(texto, fonte, largura_max):
 
 
 class Narracao:
-    def __init__(self, tela):
+    def __init__(self, tela, texto=TEXTO, frase_intro=FRASE_INTRO):
         self.tela = tela
         self.largura, self.altura = tela.get_size()
         self.fonte = pygame.font.SysFont(None, 56)
@@ -51,11 +68,11 @@ class Narracao:
         self.horizonte = self.altura - self.dist  # acima da tela se < 1
         self.intro = [self.fonte.render(linha, True, COR_INTRO)
                       for linha in quebrar_linhas(
-                          FRASE_INTRO, self.fonte, self.largura - 200)]
+                          frase_intro, self.fonte, self.largura - 200)]
         # None = linha em branco
         self.linhas = [
             self.fonte.render(linha, True, COR_TEXTO) if linha else None
-            for paragrafo in TEXTO
+            for paragrafo in texto
             for linha in quebrar_linhas(paragrafo, self.fonte, LARGURA_TEXTO)]
         self.quadro = 0
 

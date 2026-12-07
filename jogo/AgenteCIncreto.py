@@ -1,4 +1,4 @@
-#antes de iniciar essa versão lembre de instalar o opencv-python com o comando <<pip install pygame opencv-python>>
+# antes de iniciar essa versão lembre de instalar o opencv-python com o comando <<pip install pygame opencv-python>>
 import pygame
 import math
 import os
@@ -7,7 +7,7 @@ import mapa
 import fase_boa_viagem
 from vidas import Vidas
 from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
-from narracao import Narracao
+from narracao import Narracao, TEXTO_FASE2, FRASE_INTRO_FASE2
 from sons import Sons
 from video import Video
 
@@ -25,21 +25,28 @@ DEBUG_HITBOX = False
 # inimigos grandes batem no CORPO da Perna, não só no pé (mais difícil de escapar)
 INIMIGOS_GRANDES = ("onibus",)
 
-# ---------- FASE ----------
+# FASE
 # O desenho das faixas (LAYOUT_UFPE) fica no mapa.py; a velocidade dos inimigos fica aqui
 VELOCIDADES = {
     "rua": (3, 1300),       # (velocidade, intervalo entre carros em ms)
     "ciclovia": (2, 1600),  # (velocidade, intervalo entre bicicletas em ms)
     "faixa_onibus": (2, 3200),  # (velocidade, intervalo entre ônibus em ms)
 }
-FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]  # as próximas fases entram aqui, na ordem
+# as próximas fases entram aqui, na ordem
+FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]
 # fases mais difíceis trocam algumas velocidades (o número é a posição em FASES)
 VELOCIDADES_FASE = {
-    1: fase_boa_viagem.VELOCIDADES_BOA_VIAGEM,  # fase 2: carros, bikes e ônibus mais rápidos
+    # fase 2: carros, bikes e ônibus mais rápidos
+    1: fase_boa_viagem.VELOCIDADES_BOA_VIAGEM,
+}
+# vídeo que toca ao terminar cada fase (o número é a posição em FASES)
+VIDEOS_TRANSICAO = {
+    0: "transicao_fase1.mp4",  # ônibus: fase 1 (UFPE) -> fase 2 (Boa Viagem)
+    1: "transicao_fase2.mp4",  # avião: fase 2 (Boa Viagem) -> fase 3
 }
 
 # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
-FATOR_INTERVALO = 1.3
+FATOR_INTERVALO = 1.4
 # espaço livre mínimo (px) entre dois inimigos da mesma faixa
 FOLGA_MINIMA = 80
 
@@ -48,7 +55,7 @@ VELOCIDADE_CAMERA = 0.3   # quanto a câmera sobe sozinha por frame depois do 1�
 SUAVIZACAO_CAMERA = 0.08
 DURACAO_AVISO = 2500      # ms que um aviso ("+1 vida!") fica na tela
 
-# ---------- MENU ----------
+# MENU
 capa = pygame.image.load(os.path.join(
     PASTA_ASSETS, "capa", "capa_agente_cincretov1.png")).convert()
 # ajusta à altura da janela mantendo a proporção
@@ -291,7 +298,7 @@ def carregar_fase(numero):
     recarregado = False  # o VEM já foi recarregado nesta fase?
 
 
-estado = "menu"  # "menu", "narracao", "video", "jogo", "pausa", "morte" ou "vitoria"
+estado = "menu"  # "menu", "narracao", "video", "narracao_fase", "jogo", "pausa", "morte" ou "vitoria"
 video = None
 proxima_fase_pendente = None
 selecionada = 0  # opção destacada nas telas de pausa e de morte
@@ -303,13 +310,20 @@ aviso, fim_aviso = "", 0  # mensagem rápida no alto da tela e até quando apare
 dica_embarque = False     # chegou no ônibus sem ter recarregado o VEM
 carregar_fase(0)
 narracao = Narracao(tela)
+# narração que abre cada fase (o número é a posição em FASES);
+# a fase 1 não entra aqui porque já tem a narração do menu
+NARRACOES_FASE = {
+    1: Narracao(tela, TEXTO_FASE2, FRASE_INTRO_FASE2),  # fase 2 (Boa Viagem)
+}
+narracao_atual = None     # narração que está passando na tela
+fase_da_narracao = None   # fase que começa quando ela acabar
 sons.musica("menu")
 
 OPCOES_PAUSA = ["Continuar", "Voltar ao menu"]
 OPCOES_MORTE = ["Jogar novamente", "Voltar ao menu"]
 fonte_balao = pygame.font.SysFont(None, 28)
 
-# ---------- TELA CHEIA ----------
+# TELA CHEIA
 BOTAO_TELA_CHEIA = pygame.Rect(LARGURA - 56, 12, 44, 44)
 tela_cheia = False
 
@@ -344,7 +358,7 @@ def desenhar_botao_tela_cheia():
             pygame.draw.line(tela, cor, (x, y), (x, y + sy * sentido * 7), 3)
 
 
-# ---------- SOM ----------
+# SOM
 # fica à esquerda do botão de tela cheia (o canto esquerdo é das vidas)
 BOTAO_MUDO = BOTAO_TELA_CHEIA.move(-(BOTAO_TELA_CHEIA.width + 8), 0)
 
@@ -501,6 +515,8 @@ def mudar_estado(novo):
         sons.musica("menu")
     elif novo == "video":
         sons.musica(None)  # vídeo de introdução sem música de fundo
+    elif novo == "narracao_fase":
+        sons.musica("menu")  # mesma música da narração do começo
     elif novo == "jogo":
         sons.musica("jogo")  # ao voltar da pausa, continua de onde parou
     elif novo == "morte":
@@ -520,61 +536,63 @@ def iniciar_partida():
     mudar_estado("jogo")
 
 
-def iniciar_video(proxima):
-    """Toca o vídeo entre a fase UFPE e a fase Boa Viagem."""
-    global video, proxima_fase_pendente
-
-    caminho_video = os.path.join(PASTA_ASSETS, "videos", "fase1.mp4")
-    print("\n[VIDEO] Caminho:", caminho_video)
-    print("[VIDEO] Arquivo existe:", os.path.isfile(caminho_video))
-
-    video = Video(caminho_video, (LARGURA, ALTURA))
-
-    # Se não conseguir abrir o arquivo, não bloqueia a progressão do jogo.
-    if video.terminou:
-        print("[VIDEO] Não foi possível abrir o vídeo. Indo para a próxima fase.")
-        video = None
-        carregar_fase(proxima)
-        avisar(f"Fase {numero_fase + 1}!")
-        sons.tocar("fase")
-        mudar_estado("jogo")
-        return
-
-    proxima_fase_pendente = proxima
-    mudar_estado("video")
+def ir_para_fase(proxima):
+    """Vai para a fase seguinte (ou para a vitória, se não houver).
+    Se a fase tiver narração de abertura, a narração passa antes."""
+    global narracao_atual, fase_da_narracao
+    if proxima is None:
+        mudar_estado("vitoria")
+    elif proxima in NARRACOES_FASE:
+        narracao_atual = NARRACOES_FASE[proxima]
+        fase_da_narracao = proxima
+        narracao_atual.reiniciar()
+        mudar_estado("narracao_fase")
+    else:
+        comecar_fase(proxima)
 
 
-def finalizar_video():
-    """Encerra o vídeo e só então carrega a próxima fase."""
-    global video, proxima_fase_pendente
-
-    if video is not None:
-        video.parar()
-        video = None
-
-    if proxima_fase_pendente is not None:
-        carregar_fase(proxima_fase_pendente)
-        proxima_fase_pendente = None
-
+def comecar_fase(numero):
+    """Carrega a fase e já começa a jogar."""
+    carregar_fase(numero)
     avisar(f"Fase {numero_fase + 1}!")
     sons.tocar("fase")
     mudar_estado("jogo")
 
 
-def proxima_fase():
-    if numero_fase + 1 < len(FASES):
-        proxima = numero_fase + 1
+def iniciar_video(nome, proxima):
+    """Toca o vídeo de transição; a próxima fase só carrega quando ele acaba."""
+    global video, proxima_fase_pendente
+    video = Video(os.path.join(PASTA_ASSETS, "videos", nome),
+                  (LARGURA, ALTURA))
+    # se não conseguir abrir o vídeo, não trava o jogo: segue direto
+    if video.terminou:
+        print("[VIDEO] Não foi possível abrir",
+              nome, "- seguindo sem o vídeo.")
+        video = None
+        ir_para_fase(proxima)
+        return
+    proxima_fase_pendente = proxima
+    mudar_estado("video")
 
-        # O vídeo é exclusivo da transição UFPE (índice 0) -> Boa Viagem.
-        if numero_fase == 0:
-            iniciar_video(proxima)
-        else:
-            carregar_fase(proxima)
-            avisar(f"Fase {numero_fase + 1}!")
-            sons.tocar("fase")
-            mudar_estado("jogo")
+
+def finalizar_video():
+    """Encerra o vídeo (no fim ou ao pular) e vai para a próxima fase."""
+    global video, proxima_fase_pendente
+    if video is not None:
+        video.parar()
+        video = None
+    proxima, proxima_fase_pendente = proxima_fase_pendente, None
+    ir_para_fase(proxima)
+
+
+def proxima_fase():
+    """Chamada quando o jogador embarca: toca a transição (se houver) e segue.
+    Depois da última fase da lista, vai para a vitória."""
+    proxima = numero_fase + 1 if numero_fase + 1 < len(FASES) else None
+    if numero_fase in VIDEOS_TRANSICAO:
+        iniciar_video(VIDEOS_TRANSICAO[numero_fase], proxima)
     else:
-        mudar_estado("vitoria")
+        ir_para_fase(proxima)
 
 
 def pausar():
@@ -632,6 +650,10 @@ while rodando:
             if evento.type == pygame.KEYDOWN and evento.key in (
                     pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                 finalizar_video()
+        elif estado == "narracao_fase":
+            if evento.type == pygame.KEYDOWN and evento.key in (
+                    pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
+                comecar_fase(fase_da_narracao)
         elif estado == "jogo":
             if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
                 pausar()
@@ -664,6 +686,10 @@ while rodando:
     elif estado == "video":
         if video is not None and video.desenhar(tela):
             finalizar_video()
+
+    elif estado == "narracao_fase":
+        if narracao_atual.desenhar():
+            comecar_fase(fase_da_narracao)
 
     elif estado == "jogo":
         teclas = pygame.key.get_pressed()
