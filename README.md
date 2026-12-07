@@ -100,6 +100,7 @@ Armazenam posições na tela e cores no padrão RGB.
  ```bash
    python --version
    ```
+>>Evite a versão 3.14 ou superior, pois a biblioteca gráfica pode dar erros de compatibilidade nelas).
 2. Clone o repositório:
    ```bash
    git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
