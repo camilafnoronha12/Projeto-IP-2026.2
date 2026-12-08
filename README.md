@@ -80,12 +80,14 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 ### 🔹Tuplas
 Armazenam posições na tela e cores no padrão RGB.
 
-## Desafios e Lições Aprendidas
-### Maior Erro
+## Desafios, Erros e Lições Aprendidas
+### Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
 
-### Maior Desafio
 
-### Lições Aprendidas
+### Qual foi o maior desafio enfrentado durante o projeto? Como vocês lidaram com ele?
+O maior desafio foi aprender a usar o PyGame e o GitHub ao mesmo tempo em que desenvolvíamos o jogo, já que a maioria do grupo nunca tinha trabalhado com nenhum dos dois, além de conciliar os horários de seis pessoas com outras disciplinas e atividades. Para aprender o PyGame, construímos o jogo aos poucos, começamos apenas com a Perna em uma tela de fundo preto, se movendo em direções de 90 graus. Depois vieram o cenário com calçadas e ruas, os obstáculos, as colisões, a interface e a movimentação da tela. No GitHub, aprendemos na prática a manter um código principal e a usar branches para guardar versões funcionais. Já com os horários, dividimos as tarefas para que cada um avançasse no seu tempo e usamos o WhatsApp e o Discord para tirar dúvidas, combinar os checkpoints e mostrar progresso.
+
+### Quais as lições aprendidas durante o projeto?
 
 ## Galeria do Projeto
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
