@@ -150,6 +150,46 @@ def _desenho_camisa():
     _px(s, preto, 9, 19, 6, 1)               # "OLINDA"
     return s
 
+def _desenho_passaporte():
+    s = pygame.Surface((16, 22), pygame.SRCALPHA)
+
+    contorno = (18, 26, 22)
+    capa_escura = (31, 46, 39)
+    capa = (46, 68, 57)
+    brilho = (74, 102, 88)
+    ouro = (218, 178, 72)
+    ouro_claro = (248, 218, 120)
+    ouro_escuro = (156, 118, 34)
+
+    pygame.draw.rect(s, capa, (2, 1, 12, 20), border_radius=2)
+
+    _px(s, capa_escura, 2, 2, 2, 18) #sombras
+    _px(s, capa_escura, 3, 19, 10, 1)
+    _px(s, brilho, 4, 2, 9, 1)
+    _px(s, brilho, 4, 3, 1, 15)
+  
+    _px(s, ouro, 6, 5, 6, 1) #linhas e simbolos do passaporte
+    _px(s, ouro_escuro, 7, 7, 4, 1)
+    _px(s, ouro, 6, 16, 6, 1)
+    _px(s, ouro_escuro, 7, 18, 4, 1)
+  
+    _px(s, ouro, 8, 9, 2, 1) #brasao
+    _px(s, ouro_claro, 7, 10, 4, 1)
+    _px(s, ouro, 6, 11, 6, 2)
+    _px(s, ouro_escuro, 7, 13, 4, 1)
+    _px(s, ouro, 8, 14, 2, 1)
+
+    _px(s, contorno, 3, 0, 10, 1) #contorno externo
+    _px(s, contorno, 3, 21, 10, 1)
+    _px(s, contorno, 1, 2, 1, 18)
+    _px(s, contorno, 14, 2, 1, 18)
+    _px(s, contorno, 2, 1)
+    _px(s, contorno, 13, 1)
+    _px(s, contorno, 2, 20)
+    _px(s, contorno, 13, 20)
+
+    return s
+
 
 def _desenho_mochila():
     s = pygame.Surface((16, 18), pygame.SRCALPHA)
@@ -211,6 +251,7 @@ DESENHOS = {
     "vem": _desenho_vem,
     "bolo": _desenho_bolo,
     "camisa": _desenho_camisa,
+    "passaporte": _desenho_passaporte,
     "mochila": _desenho_mochila,
     "banca": _desenho_banca,
 }
