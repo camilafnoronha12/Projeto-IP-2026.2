@@ -81,13 +81,21 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 Armazenam posições na tela e cores no padrão RGB.
 
 ## Desafios, Erros e Lições Aprendidas
-### Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
 
+### Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
+Nosso maior erro foi subestimar o tempo necessário para desenvolver o jogo. O início do projeto coincidiu com as provas do fim do período, o que atrasou o começo da programação, e algumas etapas, como integrar os sistemas de vidas e coletáveis ao código principal e fazer a cutscene entre as fases funcionar, levaram mais tempo do que esperávamos. Com isso, as metas definidas em cada checkpoint foram sendo adiadas, principalmente o início da terceira fase. Para lidar com isso, priorizamos as funcionalidades essenciais de cada fase, reorganizamos as metas a cada checkpoint e dividimos melhor as tarefas entre os integrantes para avançar em paralelo.
 
 ### Qual foi o maior desafio enfrentado durante o projeto? Como vocês lidaram com ele?
-O maior desafio foi aprender a usar o PyGame e o GitHub ao mesmo tempo em que desenvolvíamos o jogo, já que a maioria do grupo nunca tinha trabalhado com nenhum dos dois, além de conciliar os horários de seis pessoas com outras disciplinas e atividades. Para aprender o PyGame, construímos o jogo aos poucos, começamos apenas com a Perna em uma tela de fundo preto, se movendo em direções de 90 graus. Depois vieram o cenário com calçadas e ruas, os obstáculos, as colisões, a interface e a movimentação da tela. No GitHub, aprendemos na prática a manter um código principal e a usar branches para guardar versões funcionais. Já com os horários, dividimos as tarefas para que cada um avançasse no seu tempo e usamos o WhatsApp e o Discord para tirar dúvidas, combinar os checkpoints e mostrar progresso.
+O maior desafio foi aprender a usar o PyGame e o GitHub ao mesmo tempo em que desenvolvíamos o jogo, já que a maioria do grupo nunca tinha trabalhado com nenhum dos dois, além de conciliar os horários de seis pessoas com outras disciplinas e atividades. Para aprender o PyGame, construímos o jogo aos poucos: começamos apenas com a Perna em uma tela de fundo preto, se movendo em direções de 90 graus. Depois vieram o cenário com calçadas e ruas, os obstáculos, as colisões, a interface e a movimentação da tela. No GitHub, aprendemos na prática a manter um código principal e a usar branches e pull requests para integrar as partes de cada um. Já com os horários, dividimos as tarefas para que cada um avançasse no seu tempo e usamos o WhatsApp e o Discord para tirar dúvidas, combinar os checkpoints e mostrar o progresso.
 
 ### Quais as lições aprendidas durante o projeto?
+Além de aprofundar nossos conhecimentos em Python e Orientação a Objetos, aprendemos a planejar o projeto de forma mais realista, reservando tempo para imprevistos e para a integração das partes. Também percebemos a importância de integrar e testar o código com frequência, de comunicar ao grupo o que cada um alterou e de guardar versões funcionais do jogo em branches separadas. Por fim, a importância do trabalho em equipe ficou evidente ao longo do projeto, com os integrantes sempre dispostos a ajudar uns aos outros nas tarefas e nas dificuldades que foram surgindo.
+
+### Desafios técnicos
+- **Integração de módulos:** fazer os sistemas desenvolvidos separadamente funcionarem juntos, como as vidas e os coletáveis, que chegaram a fazer o jogo fechar sozinho.
+- **Colisões e hitbox:** ajustar a área de colisão da Perna, dos veículos e dos troncos do canal para que as colisões fossem justas.
+- **Recursos multimídia:** organizar os caminhos de imagens e sons e reproduzir a cutscene entre as fases com o OpenCV, que também apresentou funcionamento inconsistente no Linux.
+- **Dificuldade e balanceamento:** ajustar a velocidade dos obstáculos e distribuir os coletáveis para criar uma progressão de dificuldade entre as fases.
 
 ## Galeria do Projeto
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
