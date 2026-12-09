@@ -58,7 +58,7 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 | **VS Code** | Editor usado para escrever, rodar e testar o código, com terminal integrado e integração com o Git. |
 | **Git e GitHub** | Utilizados para o controle de versão e colaboração da equipe, com histórico das alterações e uso de branches para integrar as partes de cada um. |
 | **Krita** | Programa Open source de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
-| **opencv** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
+| **openCV** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
 
 ## Conceitos da Disciplina Aplicados
 
@@ -113,7 +113,7 @@ Abra o **terminal do VS Code** (**Terminal → New Terminal**) e siga os passos:
  ```bash
    python --version
    ```
-2. Clone o repositório e entre na pasta::
+2. Clone o repositório e entre na pasta:
    ```bash
    git clone https://github.com/camilafnoronha12/Projeto-IP-2026.2.git
    cd Projeto-IP-2026.2
