@@ -63,22 +63,22 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 ## Conceitos da Disciplina Aplicados
 
 ### 🔹Programação Orientada a Objetos
-O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`.
+O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`  cada uma em seu módulo.
 
 ### 🔹Condicionais
-Controlam as telas do jogo, as colisões e a coleta de itens.
+Controlam as telas do jogo, as colisões e a coleta de itens (`AgenteCIncreto.py`).
 
 ### 🔹Laços de repetição
-O `while` mantém o jogo rodando e os `for` percorrem inimigos e itens.
+O `while` mantém o jogo rodando e os `for` percorrem inimigos e itens (`AgenteCIncreto.py`).
 
 ### 🔹Funções
-Organizam ações como `iniciar_partida()`, `proxima_fase()` e `pausar()`.
+Organizam ações como `iniciar_partida()`, `proxima_fase()` e `pausar()` (`AgenteCIncreto.py`).
 
 ### 🔹Listas e Dicionários
-As listas guardam inimigos e itens na tela; os dicionários contam os coletáveis na `Mochila`.
+As listas guardam inimigos e itens na tela; os dicionários contam os coletáveis na mochila (`coletaveis.py`).
 
 ### 🔹Tuplas
-Armazenam posições na tela e cores no padrão RGB.
+Armazenam posições na tela e cores no padrão RGB, como as cores de luz da fase noturna em `fase_boa_viagem.py`.
 
 ## Desafios, Erros e Lições Aprendidas
 
