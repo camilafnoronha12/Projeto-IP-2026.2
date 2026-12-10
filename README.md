@@ -28,15 +28,19 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | **2** | Boa Viagem | Carros, ônibus, bicicletas e canais com troncos | A Perna desce na orla e atravessa a cidade, à noite, até o aeroporto. A dificuldade aumenta. |
 | **3** | Cannes | Limosines, cais com iates, lambretas e trens | A fase mais difícil: a Perna precisa atravessar as ruas de Cannes, onde até um bloquinho de carnaval apareceu, para chegar ao tapete vermelho. 
 
-## 🎒Coletáveis
+## 🎒 Coletáveis
 
-Os itens coletados vão para a **mochila**, que aparece no canto da tela com a quantidade de cada um. A mochila acompanha o jogador de uma fase para a outra e só é zerada no game over.
+Mais do que pontuação, os coletáveis do Agente CIncreto fazem parte da história: são eles que permitem à Perna Cabeluda avançar de uma fase para a outra. Tudo o que ela pega vai para a **mochila**, que mostra na tela a quantidade de cada item.
 
--  **Moeda:** Acumulativa. Usada para pagar a passagem de ônibus
--  **Cartão VEM (fase 1):** com ele e 5 moedas, recarrega a passagem na banca e pega o ônibus
--  **Passagem de avião (fase 2):** com ela e 10 moedas, embarca no aeroporto rumo a Cannes
--  **Bolo de rolo:** juntando 3, recupera uma vida
--  **Camisa da Pitombeira:** juntando 3, ganha um coração extra
+| | Coletável | Função |
+| :---: | --- | --- |
+| <img src="jogo/assets/prints/coletaveis/moeda.png" width="36"> | Moeda | Paga as passagens: 5 para o ônibus e 10 para o avião |
+| <img src="jogo/assets/prints/coletaveis/cartao_vem.png" width="40"> | Cartão VEM | Necessário para recarregar a passagem e pegar o ônibus na fase 1 |
+| <img src="jogo/assets/prints/coletaveis/bolo_de_rolo.png" width="36"> | Bolo de rolo | Juntando 3, recupera uma vida |
+| <img src="jogo/assets/prints/coletaveis/camisa_pitombeira.png" width="36"> | Camisa da Pitombeira | Juntando 3, ganha um coração extra |
+| <img src="jogo/assets/prints/coletaveis/passaporte.png" width="30"> | Passaporte | Necessário para embarcar no aeroporto na fase 2 |
+| <img src="jogo/assets/prints/coletaveis/passagem_aviao.png" width="40"> | Passagem de avião | Garante a viagem até Cannes |
+| <img src="jogo/assets/prints/coletaveis/smoking.png" width="36"> | Smoking | Permite que a Perna entre no Festival de Cannes |
 
 ## ⚙️Mecânica
 
