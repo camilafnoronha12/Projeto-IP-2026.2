@@ -26,7 +26,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | :---: | --- | --- | --- |
 | **1** | Centro de Informática (UFPE) | Estudantes de bicicleta e carros passando pelas ruas | A jornada começa no CIn. Fase mais tranquila, para o jogador aprender os controles. |
 | **2** | Boa Viagem | Carros, ônibus, bicicletas e canais com troncos | A Perna desce na orla e atravessa a cidade, à noite, até o aeroporto. A dificuldade aumenta. |
-| **3** | Cannes | Limosines, cais com iates, lambretas e trens | A fase mais difícil: a Perna precisa atravessar as ruas de Cannes, onde até um bloquinho de carnaval apareceu, para chegar ao tapete vermelho. 
+| **3** | Cannes | Limusines, lambretas, trem e cais com iates | A fase mais difícil: a Perna atravessa as ruas de Cannes até o tapete vermelho, mas só entra no festival de smoking. |
 
 ## 🎒 Coletáveis
 
