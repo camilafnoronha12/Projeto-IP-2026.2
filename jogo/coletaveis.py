@@ -36,6 +36,8 @@ ITENS = {
     "vem": {"nome": "Cartão VEM", "limite": 1},
     "bolo": {"nome": "Bolo de rolo", "limite": BOLOS_POR_VIDA},
     "camisa": {"nome": "Camisa da Pitombeira", "limite": CAMISAS_PARA_VIDA_EXTRA},
+    "passaporte": {"nome": "Passaporte", "limite": 1},
+    "passagem": {"nome": "Passagem de Avião", "limite": 1},
 }
 
 LARANJA_VEM, BRANCO = (242, 112, 30), (255, 255, 255)
@@ -168,7 +170,7 @@ def _desenho_passaporte():
     _px(s, brilho, 4, 2, 9, 1)
     _px(s, brilho, 4, 3, 1, 15)
   
-    _px(s, ouro, 6, 5, 6, 1) #linhas e simbolos do passaporte
+    _px(s, ouro, 6, 5, 6, 1) #linhas e simbolos
     _px(s, ouro_escuro, 7, 7, 4, 1)
     _px(s, ouro, 6, 16, 6, 1)
     _px(s, ouro_escuro, 7, 18, 4, 1)
@@ -190,6 +192,60 @@ def _desenho_passaporte():
 
     return s
 
+def _desenho_passagem():
+    s = pygame.Surface((22, 14), pygame.SRCALPHA)
+
+    #cores
+    contorno = (25, 23, 20)    
+    papel = (248, 238, 218)         
+    papel_sombra = (226, 212, 185)   
+    vermelho = (198, 48, 32)        
+    vermelho_claro = (235, 95, 78)   
+    azul_escuro = (28, 45, 84)       
+    azul_carimbo = (68, 85, 155)     
+    branco = (255, 255, 255)         
+
+    pygame.draw.rect(s, papel, (2, 1, 18, 12), border_radius=1)
+
+    #sombra
+    _px(s, papel_sombra, 2, 11, 18, 1)
+    _px(s, papel_sombra, 19, 2, 1, 9)
+
+    #bordas
+    _px(s, vermelho, 2, 1, 18, 1)   
+    _px(s, vermelho, 2, 11, 18, 1)
+    _px(s, vermelho, 2, 2, 1, 9)     
+    _px(s, vermelho, 19, 2, 1, 9)   
+
+    #linhas e textos
+    _px(s, vermelho, 4, 3, 5, 1)   
+    _px(s, vermelho, 4, 5, 3, 1)   
+    _px(s, vermelho, 11, 3, 4, 1)   
+    _px(s, vermelho, 4, 8, 7, 1)    
+    _px(s, vermelho, 12, 6, 1, 5)  
+
+    # carimbo
+    _px(s, azul_carimbo, 14, 7, 2, 1)
+    _px(s, azul_carimbo, 15, 8, 1, 2)
+    _px(s, azul_carimbo, 17, 7, 1, 1)  
+    _px(s, azul_carimbo, 17, 9, 2, 1)
+
+    #bandeirinha da frança
+    _px(s, azul_escuro, 16, 2, 1, 2)
+    _px(s, branco, 17, 2, 1, 2)
+    _px(s, vermelho_claro, 18, 2, 1, 2)
+
+    # Contorno externo da pixel art
+    _px(s, contorno, 3, 0, 16, 1)    # Cima
+    _px(s, contorno, 3, 13, 16, 1)   # Baixo
+    _px(s, contorno, 1, 2, 1, 10)    # Esquerda
+    _px(s, contorno, 20, 2, 1, 10)   # Direita
+    _px(s, contorno, 2, 1)           # Cantos
+    _px(s, contorno, 19, 1)
+    _px(s, contorno, 2, 12)
+    _px(s, contorno, 19, 12)
+
+    return s
 
 def _desenho_mochila():
     s = pygame.Surface((16, 18), pygame.SRCALPHA)
@@ -254,6 +310,7 @@ DESENHOS = {
     "passaporte": _desenho_passaporte,
     "mochila": _desenho_mochila,
     "banca": _desenho_banca,
+    "passagem": _desenho_passagem,
 }
 _cache = {}
 

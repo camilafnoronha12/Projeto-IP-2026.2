@@ -749,6 +749,10 @@ while rodando:
                 sons.tocar("moeda" if item.tipo == "moeda" else "item")
                 if item.tipo == "vem":
                     avisar("Você pegou o cartão VEM!")
+                elif item.tipo == "passaporte":
+                    avisar("Você pegou o passaporte!")
+                elif item.tipo == "passagem":
+                    avisar("Você pegou a passagem de avião!")
         # bolos de rolo e camisas que completaram viram vida
         for texto in mochila.aplicar_efeitos(vidas):
             avisar(texto)

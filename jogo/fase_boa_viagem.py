@@ -881,7 +881,7 @@ VELOCIDADES_BOA_VIAGEM = {
     "ciclovia": (3, 1150),
     "faixa_onibus": (3, 2400),
 }
-ITENS_BOA_VIAGEM = {"moeda": 10, "bolo": 4, "camisa": 3}  # o VEM já veio da fase 1
+ITENS_BOA_VIAGEM = {"moeda": 10, "bolo": 4, "camisa": 3, "passaporte": 1}  # o VEM já veio da fase 1
 
 
 def fase_boa_viagem():
