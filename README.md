@@ -34,13 +34,13 @@ Mais do que pontuação, os coletáveis do Agente CIncreto fazem parte da histó
 
 | | Coletável | Função |
 | :---: | --- | --- |
-| <img src="jogo/assets/prints/coletaveis/moeda.png" width="36"> | Moeda | Paga as passagens: 5 para o ônibus e 10 para o avião |
-| <img src="jogo/assets/prints/coletaveis/cartao_vem.png" width="40"> | Cartão VEM | Necessário para recarregar a passagem e pegar o ônibus na fase 1 |
-| <img src="jogo/assets/prints/coletaveis/bolo_de_rolo.png" width="36"> | Bolo de rolo | Juntando 3, recupera uma vida |
-| <img src="jogo/assets/prints/coletaveis/camisa_pitombeira.png" width="36"> | Camisa da Pitombeira | Juntando 3, ganha um coração extra |
-| <img src="jogo/assets/prints/coletaveis/passaporte.png" width="30"> | Passaporte | Necessário para embarcar no aeroporto na fase 2 |
-| <img src="jogo/assets/prints/coletaveis/passagem_aviao.png" width="40"> | Passagem de avião | Garante a viagem até Cannes |
-| <img src="jogo/assets/prints/coletaveis/smoking.png" width="36"> | Smoking | Permite que a Perna entre no Festival de Cannes |
+| <img src="jogo/assets/prints/moeda.png" width="36"> | Moeda | Paga as passagens: 5 para o ônibus e 10 para o avião |
+| <img src="jogo/assets/prints/cartao_vem.png" width="40"> | Cartão VEM | Necessário para recarregar a passagem e pegar o ônibus na fase 1 |
+| <img src="jogo/assets/prints/bolo_de_rolo.png" width="36"> | Bolo de rolo | Juntando 3, recupera uma vida |
+| <img src="jogo/assets/prints/camisa_pitombeira.png" width="36"> | Camisa da Pitombeira | Juntando 3, ganha um coração extra |
+| <img src="jogo/assets/prints/passaporte.png" width="30"> | Passaporte | Necessário para embarcar no aeroporto na fase 2 |
+| <img src="jogo/assets/prints/passagem_aviao.png" width="40"> | Passagem de avião | Garante a viagem até Cannes |
+| <img src="jogo/assets/prints/smoking.png" width="36"> | Smoking | Permite que a Perna entre no Festival de Cannes |
 
 ## ⚙️Mecânica
 
