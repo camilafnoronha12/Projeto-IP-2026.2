@@ -64,8 +64,13 @@ Projeto-IP-2026.2/
     └── assets/              # imagens, sons, vídeos e capa
 ```
 
-O arquivo principal funciona como uma máquina de estados, alternando entre menu, narração, fases, vídeos de transição, pausa, game over e vitória.
+### Estrutura do código
 
+- **Loop principal:** o `AgenteCIncreto.py` inicia o PyGame, abre a janela de 1366 x 720 e roda o loop do jogo a 60 FPS. A cada quadro, ele lê o teclado, move a Perna e os obstáculos, testa as colisões e redesenha a tela.
+- **Máquina de estados:** uma variável guarda a tela atual (menu, narração, jogo, pausa, game over, vídeo ou vitória), e o loop decide o que mostrar com base nela.
+- **Classes:** cada elemento do jogo é um objeto, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`, com seus próprios atributos e métodos.
+- **Fases por herança:** a classe `Mapa` monta o cenário em faixas a partir de uma lista de letras (rua, calçada, ciclovia...). As fases 2 e 3 herdam dela e só acrescentam o que têm de diferente, como os canais com troncos e a marina com iates.
+- **Colisões:** feitas com os retângulos do PyGame (`Rect`), usando uma hitbox ajustada ao pé da Perna.
 
 
 ## Ferramentas e Bibliotecas Utilizadas
