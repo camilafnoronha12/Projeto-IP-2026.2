@@ -124,6 +124,7 @@ Além de aprofundar nossos conhecimentos em Python e Orientação a Objetos, apr
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/eb33e7d2-0a75-4821-b08c-c5188713f309" />
 <img width="1280" height="673" alt="image" src="https://github.com/user-attachments/assets/0cee21cd-b30b-4d13-85f5-327af22cac4b" />
 <img width="1366" height="720" alt="image" src="https://github.com/user-attachments/assets/3074c8d6-7fc9-427c-b48e-f86e0a99af59" />
+<img width="1917" height="1055" alt="Captura de tela 2026-12-10 135504" src="https://github.com/user-attachments/assets/6e95ea7b-c87e-42ba-b593-429e0da84553" />
 
 
 
