@@ -549,6 +549,39 @@ def carregar_lambreta(pasta_assets):
     return [pygame.transform.scale(img, (72, 72))]
 
 
+def caixas_da_limusine(imagem, recuo=3):
+    """Duas caixas de batida tiradas do próprio desenho (já no tamanho da tela):
+    uma para o TETO (a parte de cima, mais estreita) e outra para a CARROCERIA
+    com as rodas (a parte de baixo, mais larga). Assim o vazio em cima do carro
+    e os cantos do lado do teto não contam como batida.
+    As caixas ficam em relação ao canto de cima/esquerda do desenho."""
+    w, h = imagem.get_size()
+    linhas = []  # (y, x da esquerda, x da direita) de cada linha desenhada
+    for y in range(h):
+        xs = [x for x in range(w) if imagem.get_at((x, y)).a > 0]
+        if xs and max(xs) - min(xs) + 1 >= w * 0.15:  # ignora antena e pontinhos
+            linhas.append((y, min(xs), max(xs)))
+    if not linhas:
+        return []
+    mais_larga = max(x1 - x0 for _, x0, x1 in linhas)
+    # o teto termina na primeira linha que já tem quase a largura toda do carro
+    corte = next(k for k, (_, x0, x1) in enumerate(linhas)
+                 if x1 - x0 >= mais_larga * 0.75)
+
+    def caixa(parte):
+        x0 = min(l[1] for l in parte)
+        x1 = max(l[2] for l in parte)
+        y0, y1 = parte[0][0], parte[-1][0]
+        return pygame.Rect(x0 + recuo, y0 + recuo,
+                           max(1, x1 - x0 + 1 - 2 * recuo), max(1, y1 - y0 + 1 - 2 * recuo))
+
+    caixas = []
+    if corte > 0:
+        caixas.append(caixa(linhas[:corte]))   # teto
+    caixas.append(caixa(linhas[corte:]))       # carroceria e rodas
+    return caixas
+
+
 def carregar_limusines(pasta_assets):
     """As limusines desenhadas pelo Lucas (assets/limu_1.png, limu_2.png...).
     Os desenhos estão virados para a ESQUERDA, e o jogo espera tudo virado
