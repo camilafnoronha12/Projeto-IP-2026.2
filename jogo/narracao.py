@@ -31,6 +31,22 @@ TEXTO_FASE2 = [
     "",
     "Cuidado com os ônibus e com o canal: na água, só dá para atravessar em cima dos troncos!",
 ]
+
+# narração que aparece depois do vídeo do avião, antes da fase 3
+FRASE_INTRO_FASE3 = "Algumas horas depois, numa riviera não tão distante..."
+TEXTO_FASE3 = [
+    "EPISÓDIO III",
+    "O TAPETE VERMELHO",
+    "",
+    "A perna cabeluda desembarcou em Cannes! O Palais des Festivals está logo ali, "
+    "mas esta é a parte mais difícil da jornada.",
+    "",
+    "Atravesse o porto e a marina pulando nos iates, e cuidado com os trens, as "
+    "lambretas e as limusines da Croisette!",
+    "",
+    "O segurança só deixa entrar quem estiver bem vestido: encontre o smoking "
+    "antes de chegar ao tapete vermelho. O prêmio de melhor ator está esperando!",
+]
 # AJUSTES
 COR_TEXTO = (255, 216, 0)
 COR_INTRO = (75, 190, 255)

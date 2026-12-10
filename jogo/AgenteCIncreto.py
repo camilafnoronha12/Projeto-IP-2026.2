@@ -5,8 +5,10 @@ import os
 import random
 import mapa
 import fase_boa_viagem
+import fase_cannes
 from vidas import Vidas
 from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
+import narracao as textos_narracao  # outro nome: "narracao" já é a narração do começo
 from narracao import Narracao, TEXTO_FASE2, FRASE_INTRO_FASE2
 from sons import Sons
 from video import Video
@@ -33,11 +35,13 @@ VELOCIDADES = {
     "faixa_onibus": (2, 3200),  # (velocidade, intervalo entre ônibus em ms)
 }
 # as próximas fases entram aqui, na ordem
-FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem]
+FASES = [mapa.fase_ufpe, fase_boa_viagem.fase_boa_viagem, fase_cannes.fase_cannes]
 # fases mais difíceis trocam algumas velocidades (o número é a posição em FASES)
 VELOCIDADES_FASE = {
     # fase 2: carros, bikes e ônibus mais rápidos
     1: fase_boa_viagem.VELOCIDADES_BOA_VIAGEM,
+    # fase 3: Croisette e Rue d'Antibes ainda mais rápidas
+    2: fase_cannes.VELOCIDADES_CANNES,
 }
 # vídeo que toca ao terminar cada fase (o número é a posição em FASES)
 VIDEOS_TRANSICAO = {
@@ -88,10 +92,15 @@ def desenhar_menu():
 class Inimigo:
     def __init__(self, y, direcao, velocidade, imagem, tipo=""):
         self.tipo = tipo  # "carro", "bicicleta", "onibus"...
+        # caixas de batida próprias do desenho (as limusines têm teto e carroceria)
+        caixas = CAIXAS_INIMIGO.get(imagem, [])
         # vira a imagem para o lado em que ele anda
         self.imagem = imagem if direcao > 0 else pygame.transform.flip(
             imagem, True, False)
         self.rect = self.imagem.get_rect(centery=y)
+        if direcao < 0:  # desenho espelhado: espelha as caixas também
+            caixas = [pygame.Rect(self.rect.w - c.right, c.y, c.w, c.h) for c in caixas]
+        self.caixas_desenho = caixas
         # nasce num extremo da tela, para ir até o outro lado
         self.rect.x = -self.rect.w if direcao > 0 else LARGURA
         self.direcao = direcao
@@ -102,6 +111,13 @@ class Inimigo:
 
     def saiu(self):
         return self.rect.right < 0 or self.rect.left > LARGURA
+
+    def caixas(self):
+        """Onde o inimigo bate. Sem caixas próprias, usa o desenho inteiro
+        (um pouco menor, como antes)."""
+        if self.caixas_desenho:
+            return [c.move(self.rect.topleft) for c in self.caixas_desenho]
+        return [self.rect.inflate(-10, -10)]
 
     def desenhar(self, superficie, camera_y):
         superficie.blit(self.imagem, self.rect.move(0, -camera_y))
@@ -148,6 +164,12 @@ IMAGENS_INIMIGO = {
     "carro": carregar_carros(),
     "onibus": [fase_boa_viagem.imagem_onibus()],
 }
+# fase 3: os veículos desenhados pelo Lucas (assets/limu_*.png e lambreta.png)
+IMAGENS_INIMIGO["limusine"] = fase_cannes.carregar_limusines(PASTA_ASSETS)
+IMAGENS_INIMIGO["lambreta"] = fase_cannes.carregar_lambreta(PASTA_ASSETS)
+# limusines: uma caixa de batida no teto e outra na carroceria (em vez do desenho inteiro)
+CAIXAS_INIMIGO = {img: fase_cannes.caixas_da_limusine(img)
+                  for img in IMAGENS_INIMIGO["limusine"]}
 
 
 def criar_faixas(fase):
@@ -164,20 +186,38 @@ class Jogador:
     def __init__(self, x, y):
         parado = self.carregar("perna_cabeluda.png")
         andando = self.carregar_folha("perna_andando.png") or [parado]
-        # o sprite original olha para a direita; a esquerda é o espelho
-        self.imagens = {
-            "direita": {"parado": parado, "andando": andando},
-            "esquerda": {
-                "parado": pygame.transform.flip(parado, True, False),
-                "andando": [pygame.transform.flip(q, True, False) for q in andando],
-            },
-        }
+        self.poses = {"normal": self.montar_poses(parado, andando)}
+        # fase 3: com o smoking, a Perna vai de cartola e gravata-borboleta
+        if os.path.exists(os.path.join(PASTA_ASSETS, "perna_cabeluda_terno.png")):
+            terno = self.carregar("perna_cabeluda_terno.png")
+            # sem a folha andando de terno, ela dá um balancinho ao andar
+            balanco = pygame.Surface(terno.get_size(), pygame.SRCALPHA)
+            balanco.blit(terno, (0, -2))
+            andando_terno = (self.carregar_folha("perna_andando_terno.png")
+                             or [terno, balanco])
+            self.poses["terno"] = self.montar_poses(terno, andando_terno)
+        self.roupa = "normal"     # "terno" depois de pegar o smoking
         self.olhando = "direita"  # ao subir ou descer, mantém o último lado
         self.passo = 0            # conta os frames em que ele está andando
         self.imagem = parado
         self.rect = self.imagem.get_rect(topleft=(x, y))
         self.velocidade = 5
         self.eixo = "x"  # último eixo em que ele andou
+
+    @staticmethod
+    def montar_poses(parado, andando):
+        """O sprite original olha para a direita; a esquerda é o espelho."""
+        return {
+            "direita": {"parado": parado, "andando": andando},
+            "esquerda": {
+                "parado": pygame.transform.flip(parado, True, False),
+                "andando": [pygame.transform.flip(q, True, False) for q in andando],
+            },
+        }
+
+    @property
+    def imagens(self):
+        return self.poses.get(self.roupa, self.poses["normal"])
 
     @property
     def hitbox(self):
@@ -278,7 +318,7 @@ def carregar_fase(numero):
 
     global numero_fase, fase, jogador, FAIXAS, inimigos, itens, banca, mundo
     global ALTURA_MAPA, MAPA_RECT, CAMERA_INICIAL, camera_y, camera_ativa, recarregado
-    global canal
+    global canal, perigos
     numero_fase = numero
     fase = FASES[numero]()
     # vale a velocidade do jogo; a fase pode ter as suas (VELOCIDADES_FASE)
@@ -294,6 +334,8 @@ def carregar_fase(numero):
     mundo = montar_mundo(fase)
     # troncos do canal (só existe na fase 2)
     canal = fase.criar_canal() if hasattr(fase, "criar_canal") else None
+    # trem e frevo (só existem na fase 3)
+    perigos = fase.criar_perigos() if hasattr(fase, "criar_perigos") else []
     camera_y, camera_ativa = CAMERA_INICIAL, False
     recarregado = False  # o VEM já foi recarregado nesta fase?
 
@@ -307,7 +349,7 @@ inicio_pausa = 0
 vidas = Vidas()
 mochila = Mochila()
 aviso, fim_aviso = "", 0  # mensagem rápida no alto da tela e até quando aparece
-dica_embarque = False     # chegou no ônibus sem ter recarregado o VEM
+dica_embarque = ""        # o que falta para embarcar/entrar (aparece num balão)
 carregar_fase(0)
 narracao = Narracao(tela)
 # narração que abre cada fase (o número é a posição em FASES);
@@ -315,6 +357,14 @@ narracao = Narracao(tela)
 NARRACOES_FASE = {
     1: Narracao(tela, TEXTO_FASE2, FRASE_INTRO_FASE2),  # fase 2 (Boa Viagem)
 }
+# fase 3 (Cannes): a narração é opcional. Se o narracao.py tiver TEXTO_FASE3
+# (e FRASE_INTRO_FASE3), ela passa antes da fase; se não tiver, a fase começa direto.
+if hasattr(textos_narracao, "TEXTO_FASE3"):
+    if hasattr(textos_narracao, "FRASE_INTRO_FASE3"):
+        NARRACOES_FASE[2] = Narracao(tela, textos_narracao.TEXTO_FASE3,
+                                     textos_narracao.FRASE_INTRO_FASE3)
+    else:
+        NARRACOES_FASE[2] = Narracao(tela, textos_narracao.TEXTO_FASE3)
 narracao_atual = None     # narração que está passando na tela
 fase_da_narracao = None   # fase que começa quando ela acabar
 sons.musica("menu")
@@ -408,6 +458,8 @@ def desenhar_jogo():
     tela.blit(mundo, (0, -cam))
     for i in inimigos:
         i.desenhar(tela, cam)
+    for p in perigos:  # trem e paparazzi (fase 3)
+        p.desenhar(tela, cam)
     # fase à noite: escurece tudo o que foi desenhado até aqui e acende as luzes
     # (troncos, itens e a Perna vêm depois, para continuarem fáceis de ver)
     if hasattr(fase, "desenhar_noite"):
@@ -422,23 +474,32 @@ def desenhar_jogo():
     protegido = agora - vidas.tempo_dano < vidas.tempo_protecao
     if not (protegido and estado == "jogo") or (agora // 100) % 2 == 0:
         jogador.desenhar(tela, cam)
+        # de smoking para o tapete vermelho: sem o desenho da Perna de terno,
+        # a gravata-borboleta é desenhada por cima
+        if mochila.tem("smoking") and "terno" not in jogador.poses:
+            fase_cannes.desenhar_smoking(tela, jogador.rect.move(0, -cam),
+                                         jogador.olhando)
 
     # desenha a hitbox do jogador para facilitar os testes
     if DEBUG_HITBOX:
         pygame.draw.rect(tela, (255, 0, 0), jogador.hitbox.move(0, -cam), 2)
         pygame.draw.rect(tela, (0, 200, 255), jogador.corpo.move(0, -cam), 1)
+        for i in inimigos:  # caixas de batida dos inimigos
+            for c in i.caixas():
+                pygame.draw.rect(tela, (255, 220, 0), c.move(0, -cam), 1)
 
     if banca and banca.perto(jogador.rect):
         desenhar_balao(tela, texto_da_banca(), (banca.rect.centerx,
                                                 banca.rect.top - cam), fonte_balao)
     elif dica_embarque:
-        desenhar_balao(tela, "Recarregue o VEM na banca antes de embarcar!",
+        desenhar_balao(tela, dica_embarque,
                        (jogador.rect.centerx, jogador.rect.top - cam), fonte_balao)
     vidas.desenhar(tela)
     mochila.desenhar(tela)
     if agora < fim_aviso:
-        # embaixo, ao lado da mochila, para não cobrir o ponto e a banca
-        texto_com_sombra(aviso, fonte_menu, (LARGURA // 2 + 230, ALTURA - 42),
+        # embaixo, no espaço ao lado da mochila, para não cobrir o ponto e a banca
+        fim_painel = 16 + mochila.largura_painel()
+        texto_com_sombra(aviso, fonte_menu, ((fim_painel + LARGURA) // 2, ALTURA - 42),
                          (255, 220, 80))
 
 
@@ -692,13 +753,14 @@ while rodando:
             comecar_fase(fase_da_narracao)
 
     elif estado == "jogo":
+        agora = pygame.time.get_ticks()
         teclas = pygame.key.get_pressed()
         pos_antes = jogador.rect.topleft
+        jogador.roupa = "terno" if mochila.tem("smoking") else "normal"
         jogador.mover(teclas, fase)
         if jogador.rect.topleft != pos_antes:
             camera_ativa = True
 
-        agora = pygame.time.get_ticks()
         for f in FAIXAS:
             f.gerar(agora, inimigos)
         for i in inimigos:
@@ -717,6 +779,13 @@ while rodando:
                     jogador.rect.x += passo
                     jogador.rect.clamp_ip(MAPA_RECT)
 
+        # trem (perde vida) e frevo (só enfeite)
+        atropelado_trem = False
+        for p in perigos:
+            p.atualizar()
+            if p.atingiu(jogador.hitbox):
+                atropelado_trem = True
+
         # a câmera só começa a subir depois do primeiro passo do jogador
         if camera_ativa:
             camera_y -= VELOCIDADE_CAMERA
@@ -729,8 +798,8 @@ while rodando:
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
             (jogador.corpo if i.tipo in INIMIGOS_GRANDES else jogador.hitbox)
-            .colliderect(i.rect.inflate(-10, -10))
-            for i in inimigos)
+            .collidelist(i.caixas()) != -1
+            for i in inimigos) or atropelado_trem
         # perder_vida() devolve False durante a proteção de 2 s depois de um dano
         if (engolido or atingido or afogado) and vidas.perder_vida():
             if vidas.acabou():
@@ -749,6 +818,12 @@ while rodando:
                 sons.tocar("moeda" if item.tipo == "moeda" else "item")
                 if item.tipo == "vem":
                     avisar("Você pegou o cartão VEM!")
+                elif item.tipo == "passaporte":
+                    avisar("Você pegou o passaporte!")
+                elif item.tipo == "passagem":
+                    avisar("Você pegou a passagem de avião!")
+                elif item.tipo == "smoking":
+                    avisar("A Perna vestiu o smoking!")
         # bolos de rolo e camisas que completaram viram vida
         for texto in mochila.aplicar_efeitos(vidas):
             avisar(texto)
@@ -762,12 +837,18 @@ while rodando:
             sons.tocar("recarga")
 
         # o ônibus só leva quem recarregou o VEM
-        dica_embarque = False
+        # fase 3: o segurança do Palais só deixa entrar de smoking
+        dica_embarque = ""
         if estado == "jogo" and fase.chegou_no_fim(jogador.rect):
-            if recarregado or not banca:
+            if hasattr(fase, "pode_entrar"):
+                if fase.pode_entrar(mochila):
+                    proxima_fase()
+                else:
+                    dica_embarque = fase.dica_entrada(mochila)
+            elif recarregado or not banca:
                 proxima_fase()
             else:
-                dica_embarque = True
+                dica_embarque = "Recarregue o VEM na banca antes de embarcar!"
 
         desenhar_jogo()
 

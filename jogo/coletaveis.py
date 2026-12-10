@@ -12,6 +12,8 @@ Regras:
 - bolo: guarda no máximo 3. Com 3 guardados, assim que faltar um coração
   os 3 são comidos e a vida volta. Com a reserva cheia, o bolo fica no chão.
 - camisa: ao juntar 3, ganha o 4º coração (para sempre) e +1 vida.
+- smoking: só existe 1 (fase 3). Sem ele o segurança não deixa entrar no
+  Palais des Festivals, e com ele a Perna aparece de gravata-borboleta.
 
 Os desenhos são feitos por código em "pixels grandes" (2x2), como o mapa.
 Para trocar por uma arte pronta, coloque assets/coletaveis/<tipo>.png
@@ -36,6 +38,9 @@ ITENS = {
     "vem": {"nome": "Cartão VEM", "limite": 1},
     "bolo": {"nome": "Bolo de rolo", "limite": BOLOS_POR_VIDA},
     "camisa": {"nome": "Camisa da Pitombeira", "limite": CAMISAS_PARA_VIDA_EXTRA},
+    "passaporte": {"nome": "Passaporte", "limite": 1},
+    "passagem": {"nome": "Passagem de Avião", "limite": 1},
+    "smoking": {"nome": "Smoking", "limite": 1},
 }
 
 LARANJA_VEM, BRANCO = (242, 112, 30), (255, 255, 255)
@@ -150,6 +155,121 @@ def _desenho_camisa():
     _px(s, preto, 9, 19, 6, 1)               # "OLINDA"
     return s
 
+def _desenho_passaporte():
+    s = pygame.Surface((16, 22), pygame.SRCALPHA)
+
+    contorno = (18, 26, 22)
+    capa_escura = (31, 46, 39)
+    capa = (46, 68, 57)
+    brilho = (74, 102, 88)
+    ouro = (218, 178, 72)
+    ouro_claro = (248, 218, 120)
+    ouro_escuro = (156, 118, 34)
+
+    pygame.draw.rect(s, capa, (2, 1, 12, 20), border_radius=2)
+
+    _px(s, capa_escura, 2, 2, 2, 18) #sombras
+    _px(s, capa_escura, 3, 19, 10, 1)
+    _px(s, brilho, 4, 2, 9, 1)
+    _px(s, brilho, 4, 3, 1, 15)
+  
+    _px(s, ouro, 6, 5, 6, 1) #linhas e simbolos
+    _px(s, ouro_escuro, 7, 7, 4, 1)
+    _px(s, ouro, 6, 16, 6, 1)
+    _px(s, ouro_escuro, 7, 18, 4, 1)
+  
+    _px(s, ouro, 8, 9, 2, 1) #brasao
+    _px(s, ouro_claro, 7, 10, 4, 1)
+    _px(s, ouro, 6, 11, 6, 2)
+    _px(s, ouro_escuro, 7, 13, 4, 1)
+    _px(s, ouro, 8, 14, 2, 1)
+
+    _px(s, contorno, 3, 0, 10, 1) #contorno externo
+    _px(s, contorno, 3, 21, 10, 1)
+    _px(s, contorno, 1, 2, 1, 18)
+    _px(s, contorno, 14, 2, 1, 18)
+    _px(s, contorno, 2, 1)
+    _px(s, contorno, 13, 1)
+    _px(s, contorno, 2, 20)
+    _px(s, contorno, 13, 20)
+
+    return s
+
+def _desenho_passagem():
+    s = pygame.Surface((22, 14), pygame.SRCALPHA)
+
+    #cores
+    contorno = (25, 23, 20)    
+    papel = (248, 238, 218)         
+    papel_sombra = (226, 212, 185)   
+    vermelho = (198, 48, 32)        
+    vermelho_claro = (235, 95, 78)   
+    azul_escuro = (28, 45, 84)       
+    azul_carimbo = (68, 85, 155)     
+    branco = (255, 255, 255)         
+
+    pygame.draw.rect(s, papel, (2, 1, 18, 12), border_radius=1)
+
+    #sombra
+    _px(s, papel_sombra, 2, 11, 18, 1)
+    _px(s, papel_sombra, 19, 2, 1, 9)
+
+    #bordas
+    _px(s, vermelho, 2, 1, 18, 1)   
+    _px(s, vermelho, 2, 11, 18, 1)
+    _px(s, vermelho, 2, 2, 1, 9)     
+    _px(s, vermelho, 19, 2, 1, 9)   
+
+    #linhas e textos
+    _px(s, vermelho, 4, 3, 5, 1)   
+    _px(s, vermelho, 4, 5, 3, 1)   
+    _px(s, vermelho, 11, 3, 4, 1)   
+    _px(s, vermelho, 4, 8, 7, 1)    
+    _px(s, vermelho, 12, 6, 1, 5)  
+
+    # carimbo
+    _px(s, azul_carimbo, 14, 7, 2, 1)
+    _px(s, azul_carimbo, 15, 8, 1, 2)
+    _px(s, azul_carimbo, 17, 7, 1, 1)  
+    _px(s, azul_carimbo, 17, 9, 2, 1)
+
+    #bandeirinha da frança
+    _px(s, azul_escuro, 16, 2, 1, 2)
+    _px(s, branco, 17, 2, 1, 2)
+    _px(s, vermelho_claro, 18, 2, 1, 2)
+
+    # Contorno externo da pixel art
+    _px(s, contorno, 3, 0, 16, 1)    # Cima
+    _px(s, contorno, 3, 13, 16, 1)   # Baixo
+    _px(s, contorno, 1, 2, 1, 10)    # Esquerda
+    _px(s, contorno, 20, 2, 1, 10)   # Direita
+    _px(s, contorno, 2, 1)           # Cantos
+    _px(s, contorno, 19, 1)
+    _px(s, contorno, 2, 12)
+    _px(s, contorno, 19, 12)
+
+    return s
+
+def _desenho_smoking():
+    """Smoking preto no cabide, com camisa branca e gravata-borboleta."""
+    s = pygame.Surface((22, 24), pygame.SRCALPHA)
+    preto, cinza, contorno = (24, 24, 30), (60, 60, 70), (10, 10, 14)
+    branco, vermelho = (245, 245, 245), (200, 30, 40)
+    pygame.draw.lines(s, (150, 150, 156), False, [(4, 6), (11, 2), (18, 6)], 1)  # cabide
+    _px(s, (150, 150, 156), 10, 0, 2, 2)
+    corpo = [(4, 6), (8, 5), (11, 9), (14, 5), (18, 6), (21, 10), (19, 12),
+             (18, 11), (18, 23), (4, 23), (4, 11), (3, 12), (1, 10)]
+    pygame.draw.polygon(s, preto, corpo)
+    pygame.draw.polygon(s, branco, [(8, 6), (14, 6), (11, 16)])   # camisa
+    pygame.draw.polygon(s, cinza, [(8, 6), (10, 14), (7, 11)])    # lapela
+    pygame.draw.polygon(s, cinza, [(14, 6), (12, 14), (15, 11)])
+    _padrao(s, vermelho, 8, 7, ["XX.XX", "XXXXX", "XX.XX"])     # gravata-borboleta
+    _px(s, (140, 20, 30), 10, 8)
+    for y in (16, 19):                                            # botões
+        _px(s, (90, 90, 100), 11, y)
+    pygame.draw.polygon(s, contorno, corpo, 1)
+    return s
+
 
 def _desenho_mochila():
     s = pygame.Surface((16, 18), pygame.SRCALPHA)
@@ -211,8 +331,11 @@ DESENHOS = {
     "vem": _desenho_vem,
     "bolo": _desenho_bolo,
     "camisa": _desenho_camisa,
+    "passaporte": _desenho_passaporte,
+    "smoking": _desenho_smoking,
     "mochila": _desenho_mochila,
     "banca": _desenho_banca,
+    "passagem": _desenho_passagem,
 }
 _cache = {}
 
@@ -310,18 +433,29 @@ class Mochila:
             avisos.append("Bolo de rolo! Você recuperou uma vida!")
         return avisos
 
-    def desenhar(self, tela):
-        """Painel no canto inferior esquerdo com o que está guardado."""
-        altura_icone = 30
-        slots = [
+    def _slots(self):
+        """(tipo, texto) de cada espaço do painel da mochila."""
+        return [
             ("moeda", str(self.itens["moeda"])),
             ("vem", "OK" if self.tem("vem") else "-"),
             ("bolo", f"{self.itens['bolo']}/{BOLOS_POR_VIDA}"),
             ("camisa", "OK" if self.camisa_usada
              else f"{self.itens['camisa']}/{CAMISAS_PARA_VIDA_EXTRA}"),
+            ("passaporte", "OK" if self.tem("passaporte") else "-"),
+            ("passagem", "OK" if self.tem("passagem") else "-"),
+            ("smoking", "OK" if self.tem("smoking") else "-"),
         ]
+
+    def largura_painel(self):
+        """Largura do painel na tela (o aviso do jogo fica do lado dele)."""
+        return 70 + 92 * len(self._slots())
+
+    def desenhar(self, tela):
+        """Painel no canto inferior esquerdo com o que está guardado."""
+        altura_icone = 30
+        slots = self._slots()
         x, y = 16, tela.get_height() - 16 - 52
-        painel = pygame.Rect(x, y, 70 + 92 * len(slots), 52)
+        painel = pygame.Rect(x, y, self.largura_painel(), 52)
         fundo = pygame.Surface(painel.size, pygame.SRCALPHA)
         pygame.draw.rect(fundo, (20, 16, 32, 190), fundo.get_rect(), border_radius=10)
         pygame.draw.rect(fundo, (255, 255, 255, 70), fundo.get_rect(), 2, border_radius=10)
