@@ -10,7 +10,7 @@ Agente CIncreto é um jogo 2D em pixel art, desenvolvido em Python com a bibliot
 
 O objetivo principal é conduzir o personagem por três fases distintas, avançando pelos cenários, atravessando ruas, desviando de obstáculos em movimento e coletando itens ao longo do percurso. Cada fase apresenta desafios próprios e níveis progressivos de dificuldade, até que a Perna Cabeluda alcance seu destino final: o Festival de Cannes, onde ela assiste ao filme ao lado de Wagner Moura e Kleber Mendonça Filho e recebe o prêmio que simboliza a conclusão de sua jornada.
 
-## Equipe e contribuições
+## 👥Equipe e contribuições
 | Integrante | Responsabilidade |
 | --- | --- |
 | **Camila Alves** | Desenvolvimento do mapa, integração da dificuldade dos niveis e elaboração do relatório |
@@ -20,7 +20,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera |
 | **Eduardo Barbosa** | Coletável da fase 2 |
 
-## Fases
+## 🗺️Fases
 
 | Fase | Cenário | Obstáculos | Descrição |
 | :---: | --- | --- | --- |
@@ -28,7 +28,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | **2** | Boa Viagem | Carros, ônibus, bicicletas e canais com troncos | A Perna desce na orla e atravessa a cidade, à noite, até o aeroporto. A dificuldade aumenta. |
 | **3** | Cannes | Limosines, cais com iates, lambretas e trens | A fase mais difícil: a Perna precisa atravessar as ruas de Cannes, onde até um bloquinho de carnaval apareceu, para chegar ao tapete vermelho. 
 
-## Coletáveis
+## 🎒Coletáveis
 
 Os itens coletados vão para a **mochila**, que aparece no canto da tela com a quantidade de cada um. A mochila acompanha o jogador de uma fase para a outra e só é zerada no game over.
 
@@ -38,13 +38,13 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 -  **Bolo de rolo:** juntando 3, recupera uma vida
 -  **Camisa da Pitombeira:** juntando 3, ganha um coração extra
 
-## Mecânica
+## ⚙️Mecânica
 
 - **Movimentação:** Use as teclas de seta (↑ ↓ ← →) ou as teclas W, A, S, D para mover a Perna Cabeluda. A câmera sobe sozinha, então não fique para trás.
 - **Vidas:** a Perna começa com 3. Perde uma ao encostar em um obstáculo ou ao sair da tela por baixo, e volta ao início da fase.
 - **Game over:** quando as vidas acabam, a partida recomeça do zero.
 
-## Arquitetura do Projeto  
+## 🧱Arquitetura do Projeto  
 
 O jogo foi organizado de forma modular, seguindo a Orientação a Objetos: cada arquivo cuida de uma parte do jogo, e o `AgenteCIncreto.py` integra todos eles.
 
@@ -73,7 +73,7 @@ Projeto-IP-2026.2/
 - **Colisões:** feitas com os retângulos do PyGame (`Rect`), usando uma hitbox ajustada ao pé da Perna.
 
 
-## Ferramentas e Bibliotecas Utilizadas
+## 🛠️Ferramentas e Bibliotecas Utilizadas
 
 | Ferramenta | Justificativa de uso |
 | --- | --- |
@@ -87,7 +87,7 @@ Projeto-IP-2026.2/
 | **Krita** | Programa Open source de desenho, usado para criação de pixel art do personagem e dos obstáculos. |
 | **openCV** | Abre arquivos de vídeo, lê os quadros e permite processar as imagens. |
 
-## Conceitos da Disciplina Aplicados
+## 📚Conceitos da Disciplina Aplicados
 
 ### 🔹Programação Orientada a Objetos
 O jogo é dividido em classes, como `Jogador`, `Inimigo`, `Coletavel`, `Mochila` e `Vidas`  cada uma em seu módulo.
@@ -107,7 +107,7 @@ As listas guardam inimigos e itens na tela; os dicionários contam os coletávei
 ### 🔹Tuplas
 Armazenam posições na tela e cores no padrão RGB, como as cores de luz da fase noturna em `fase_boa_viagem.py`.
 
-## Desafios, Erros e Lições Aprendidas
+## 🧩Desafios, Erros e Lições Aprendidas
 
 ### Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
 Nosso maior erro foi subestimar o tempo necessário para desenvolver o jogo. O início do projeto coincidiu com as provas do fim do período, o que atrasou o começo da programação, e algumas etapas, como integrar os sistemas de vidas e coletáveis ao código principal e fazer a cutscene entre as fases funcionar, levaram mais tempo do que esperávamos. Com isso, as metas definidas em cada checkpoint foram sendo adiadas, principalmente o início da terceira fase. Para lidar com isso, priorizamos as funcionalidades essenciais de cada fase, reorganizamos as metas a cada checkpoint e dividimos melhor as tarefas entre os integrantes para avançar em paralelo.
@@ -124,7 +124,7 @@ Além de aprofundar nossos conhecimentos em Python e Orientação a Objetos, apr
 - **Recursos multimídia:** organizar os caminhos de imagens e sons e reproduzir a cutscene entre as fases com o OpenCV, que também apresentou funcionamento inconsistente no Linux.
 - **Dificuldade e balanceamento:** ajustar a velocidade dos obstáculos e distribuir os coletáveis para criar uma progressão de dificuldade entre as fases.
 
-## Galeria do Projeto
+## 🖼️Galeria do Projeto
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/c6690199-8878-40f1-afd3-fbe7abe6a442" />
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/eb33e7d2-0a75-4821-b08c-c5188713f309" />
 <img width="1280" height="673" alt="image" src="https://github.com/user-attachments/assets/0cee21cd-b30b-4d13-85f5-327af22cac4b" />
@@ -133,7 +133,7 @@ Além de aprofundar nossos conhecimentos em Python e Orientação a Objetos, apr
 
 
 
-## Como Instalar e Rodar
+## 🕹️Como Instalar e Rodar
 
 Abra o **terminal do VS Code** (**Terminal → New Terminal**) e siga os passos:
 
