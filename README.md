@@ -46,6 +46,28 @@ Os itens coletados vão para a **mochila**, que aparece no canto da tela com a q
 
 ## Arquitetura do Projeto  
 
+O jogo foi organizado de forma modular, seguindo a Orientação a Objetos: cada arquivo cuida de uma parte do jogo, e o `AgenteCIncreto.py` integra todos eles.
+
+```
+Projeto-IP-2026.2/
+├── README.md
+└── jogo/
+    ├── AgenteCIncreto.py    # arquivo principal: loop do jogo, telas, jogador e obstáculos
+    ├── mapa.py              # classe Mapa e fase 1 (UFPE)
+    ├── fase_boa_viagem.py   # fase 2 (Boa Viagem), herda de Mapa
+    ├── fase_cannes.py       # fase 3 (Cannes), herda de Mapa
+    ├── coletaveis.py        # itens, mochila e banca de recarga
+    ├── vidas.py             # sistema de vidas
+    ├── narracao.py          # textos da história entre as fases
+    ├── sons.py              # efeitos sonoros e músicas
+    ├── video.py             # cutscenes entre as fases
+    └── assets/              # imagens, sons, vídeos e capa
+```
+
+O arquivo principal funciona como uma máquina de estados, alternando entre menu, narração, fases, vídeos de transição, pausa, game over e vitória.
+
+
+
 ## Ferramentas e Bibliotecas Utilizadas
 
 | Ferramenta | Justificativa de uso |
