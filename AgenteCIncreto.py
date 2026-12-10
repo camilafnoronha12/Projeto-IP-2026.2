@@ -8,8 +8,8 @@ import fase_boa_viagem
 import fase_cannes
 from vidas import Vidas
 from coletaveis import Coletavel, Mochila, Banca, desenhar_balao
-from narracao import (Narracao, TEXTO_FASE2, FRASE_INTRO_FASE2,
-                      TEXTO_FASE3, FRASE_INTRO_FASE3)
+import narracao as textos_narracao  # outro nome: "narracao" já é a narração do começo
+from narracao import Narracao, TEXTO_FASE2, FRASE_INTRO_FASE2
 from sons import Sons
 from video import Video
 
@@ -92,10 +92,15 @@ def desenhar_menu():
 class Inimigo:
     def __init__(self, y, direcao, velocidade, imagem, tipo=""):
         self.tipo = tipo  # "carro", "bicicleta", "onibus"...
+        # caixas de batida próprias do desenho (as limusines têm teto e carroceria)
+        caixas = CAIXAS_INIMIGO.get(imagem, [])
         # vira a imagem para o lado em que ele anda
         self.imagem = imagem if direcao > 0 else pygame.transform.flip(
             imagem, True, False)
         self.rect = self.imagem.get_rect(centery=y)
+        if direcao < 0:  # desenho espelhado: espelha as caixas também
+            caixas = [pygame.Rect(self.rect.w - c.right, c.y, c.w, c.h) for c in caixas]
+        self.caixas_desenho = caixas
         # nasce num extremo da tela, para ir até o outro lado
         self.rect.x = -self.rect.w if direcao > 0 else LARGURA
         self.direcao = direcao
@@ -106,6 +111,13 @@ class Inimigo:
 
     def saiu(self):
         return self.rect.right < 0 or self.rect.left > LARGURA
+
+    def caixas(self):
+        """Onde o inimigo bate. Sem caixas próprias, usa o desenho inteiro
+        (um pouco menor, como antes)."""
+        if self.caixas_desenho:
+            return [c.move(self.rect.topleft) for c in self.caixas_desenho]
+        return [self.rect.inflate(-10, -10)]
 
     def desenhar(self, superficie, camera_y):
         superficie.blit(self.imagem, self.rect.move(0, -camera_y))
@@ -155,6 +167,9 @@ IMAGENS_INIMIGO = {
 # fase 3: os veículos desenhados pelo Lucas (assets/limu_*.png e lambreta.png)
 IMAGENS_INIMIGO["limusine"] = fase_cannes.carregar_limusines(PASTA_ASSETS)
 IMAGENS_INIMIGO["lambreta"] = fase_cannes.carregar_lambreta(PASTA_ASSETS)
+# limusines: uma caixa de batida no teto e outra na carroceria (em vez do desenho inteiro)
+CAIXAS_INIMIGO = {img: fase_cannes.caixas_da_limusine(img)
+                  for img in IMAGENS_INIMIGO["limusine"]}
 
 
 def criar_faixas(fase):
@@ -341,8 +356,15 @@ narracao = Narracao(tela)
 # a fase 1 não entra aqui porque já tem a narração do menu
 NARRACOES_FASE = {
     1: Narracao(tela, TEXTO_FASE2, FRASE_INTRO_FASE2),  # fase 2 (Boa Viagem)
-    2: Narracao(tela, TEXTO_FASE3, FRASE_INTRO_FASE3),  # fase 3 (Cannes)
 }
+# fase 3 (Cannes): a narração é opcional. Se o narracao.py tiver TEXTO_FASE3
+# (e FRASE_INTRO_FASE3), ela passa antes da fase; se não tiver, a fase começa direto.
+if hasattr(textos_narracao, "TEXTO_FASE3"):
+    if hasattr(textos_narracao, "FRASE_INTRO_FASE3"):
+        NARRACOES_FASE[2] = Narracao(tela, textos_narracao.TEXTO_FASE3,
+                                     textos_narracao.FRASE_INTRO_FASE3)
+    else:
+        NARRACOES_FASE[2] = Narracao(tela, textos_narracao.TEXTO_FASE3)
 narracao_atual = None     # narração que está passando na tela
 fase_da_narracao = None   # fase que começa quando ela acabar
 sons.musica("menu")
@@ -462,6 +484,9 @@ def desenhar_jogo():
     if DEBUG_HITBOX:
         pygame.draw.rect(tela, (255, 0, 0), jogador.hitbox.move(0, -cam), 2)
         pygame.draw.rect(tela, (0, 200, 255), jogador.corpo.move(0, -cam), 1)
+        for i in inimigos:  # caixas de batida dos inimigos
+            for c in i.caixas():
+                pygame.draw.rect(tela, (255, 220, 0), c.move(0, -cam), 1)
 
     if banca and banca.perto(jogador.rect):
         desenhar_balao(tela, texto_da_banca(), (banca.rect.centerx,
@@ -772,7 +797,7 @@ while rodando:
         engolido = jogador.rect.top > camera_y + ALTURA
         atingido = any(
             (jogador.corpo if i.tipo in INIMIGOS_GRANDES else jogador.hitbox)
-            .colliderect(i.rect.inflate(-10, -10))
+            .collidelist(i.caixas()) != -1
             for i in inimigos) or atropelado_trem
         # perder_vida() devolve False durante a proteção de 2 s depois de um dano
         if (engolido or atingido or afogado) and vidas.perder_vida():
