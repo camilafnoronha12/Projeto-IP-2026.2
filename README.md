@@ -18,7 +18,7 @@ O objetivo principal é conduzir o personagem por três fases distintas, avança
 | **Lucas Alves** | Cenário, colisões e hitbox, inimigos, tela de narração e animação do vídeo |
 | **Glucia Fleurie** | Sistema de vidas |
 | **Flavio Noberto** | Sistema de coletáveis e movimentação da câmera |
-| **Eduardo Barbosa** | - |
+| **Eduardo Barbosa** | Coletável da fase 2 |
 
 ## Fases
 
