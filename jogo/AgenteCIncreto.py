@@ -859,13 +859,15 @@ while rodando:
     elif estado == "morte":
         desenhar_tela_morte()
 
-    else:  # vitoria
+    else:  # vitoria (só chega aqui depois da última fase)
         desenhar_jogo()
         escurecer_tela((0, 0, 0, 150))
-        texto_com_sombra("Fase concluída!", fonte_titulo,
-                         (LARGURA // 2, ALTURA // 2 - 40))
+        texto_com_sombra("Você venceu!", fonte_titulo,
+                         (LARGURA // 2, ALTURA // 2 - 70), (255, 215, 0))
+        texto_com_sombra("Parabéns, você zerou o jogo!", fonte_menu,
+                         (LARGURA // 2, ALTURA // 2 + 10))
         texto_com_sombra("Pressione qualquer tecla para voltar ao menu",
-                         fonte_menu, (LARGURA // 2, ALTURA // 2 + 40))
+                         fonte_dica, (LARGURA // 2, ALTURA - 50))
 
     desenhar_botao_tela_cheia()
     desenhar_botao_mudo()
