@@ -70,6 +70,7 @@ capa_rect = capa.get_rect(center=(LARGURA // 2, ALTURA // 2))
 fonte_menu = pygame.font.SysFont(None, 48)
 fonte_titulo = pygame.font.SysFont(None, 96)
 fonte_dica = pygame.font.SysFont(None, 32)
+fonte_vitoria = pygame.font.SysFont(None, 150)
 
 
 def texto_com_sombra(texto, fonte, centro, cor=(255, 255, 255)):
@@ -496,10 +497,10 @@ def desenhar_jogo():
         desenhar_balao(tela, dica_embarque,
                        (jogador.rect.centerx, jogador.rect.top - cam), fonte_balao)
     vidas.desenhar(tela)
-    mochila.desenhar(tela)
+    mochila.desenhar(tela, numero_fase)
     if agora < fim_aviso:
         # embaixo, no espaço ao lado da mochila, para não cobrir o ponto e a banca
-        fim_painel = 16 + mochila.largura_painel()
+        fim_painel = 16 + mochila.largura_painel(numero_fase)
         texto_com_sombra(aviso, fonte_menu, ((fim_painel + LARGURA) // 2, ALTURA - 42),
                          (255, 220, 80))
 
@@ -861,11 +862,11 @@ while rodando:
 
     else:  # vitoria (só chega aqui depois da última fase)
         desenhar_jogo()
-        escurecer_tela((0, 0, 0, 150))
-        texto_com_sombra("Você venceu!", fonte_titulo,
-                         (LARGURA // 2, ALTURA // 2 - 70), (255, 215, 0))
+        escurecer_tela((0, 110, 0, 170))  # verde, como o vermelho da morte
+        texto_com_sombra("Você venceu!", fonte_vitoria,
+                         (LARGURA // 2, ALTURA // 2 - 80), (255, 215, 0))
         texto_com_sombra("Parabéns, você zerou o jogo!", fonte_menu,
-                         (LARGURA // 2, ALTURA // 2 + 10))
+                         (LARGURA // 2, ALTURA // 2 + 30))
         texto_com_sombra("Pressione qualquer tecla para voltar ao menu",
                          fonte_dica, (LARGURA // 2, ALTURA - 50))
 

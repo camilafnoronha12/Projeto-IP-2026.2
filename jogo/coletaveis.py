@@ -389,6 +389,15 @@ class Coletavel:
 
 
 # ---------------------------------------------------------------------------
+# itens que aparecem no painel da mochila em cada fase (0 = UFPE,
+# 1 = Boa Viagem, 2 = Cannes): moeda, bolo e camisa valem nas três
+ITENS_POR_FASE = {
+    0: ["moeda", "vem", "bolo", "camisa"],
+    1: ["moeda", "bolo", "camisa", "passaporte", "passagem"],
+    2: ["moeda", "bolo", "camisa", "smoking"],
+}
+
+
 class Mochila:
     """Itens guardados. Fica com o jogador de uma fase para a outra."""
 
@@ -433,29 +442,32 @@ class Mochila:
             avisos.append("Bolo de rolo! Você recuperou uma vida!")
         return avisos
 
-    def _slots(self):
-        """(tipo, texto) de cada espaço do painel da mochila."""
-        return [
-            ("moeda", str(self.itens["moeda"])),
-            ("vem", "OK" if self.tem("vem") else "-"),
-            ("bolo", f"{self.itens['bolo']}/{BOLOS_POR_VIDA}"),
-            ("camisa", "OK" if self.camisa_usada
-             else f"{self.itens['camisa']}/{CAMISAS_PARA_VIDA_EXTRA}"),
-            ("passaporte", "OK" if self.tem("passaporte") else "-"),
-            ("passagem", "OK" if self.tem("passagem") else "-"),
-            ("smoking", "OK" if self.tem("smoking") else "-"),
-        ]
+    def _slots(self, numero_fase):
+        """(tipo, texto) de cada espaço do painel da mochila.
+        Só aparece o que serve na fase atual (ver ITENS_POR_FASE)."""
+        textos = {
+            "moeda": str(self.itens["moeda"]),
+            "vem": "OK" if self.tem("vem") else "-",
+            "bolo": f"{self.itens['bolo']}/{BOLOS_POR_VIDA}",
+            "camisa": "OK" if self.camisa_usada
+            else f"{self.itens['camisa']}/{CAMISAS_PARA_VIDA_EXTRA}",
+            "passaporte": "OK" if self.tem("passaporte") else "-",
+            "passagem": "OK" if self.tem("passagem") else "-",
+            "smoking": "OK" if self.tem("smoking") else "-",
+        }
+        tipos = ITENS_POR_FASE.get(numero_fase, list(textos))
+        return [(tipo, textos[tipo]) for tipo in tipos]
 
-    def largura_painel(self):
+    def largura_painel(self, numero_fase):
         """Largura do painel na tela (o aviso do jogo fica do lado dele)."""
-        return 70 + 92 * len(self._slots())
+        return 70 + 92 * len(self._slots(numero_fase))
 
-    def desenhar(self, tela):
+    def desenhar(self, tela, numero_fase):
         """Painel no canto inferior esquerdo com o que está guardado."""
         altura_icone = 30
-        slots = self._slots()
+        slots = self._slots(numero_fase)
         x, y = 16, tela.get_height() - 16 - 52
-        painel = pygame.Rect(x, y, self.largura_painel(), 52)
+        painel = pygame.Rect(x, y, self.largura_painel(numero_fase), 52)
         fundo = pygame.Surface(painel.size, pygame.SRCALPHA)
         pygame.draw.rect(fundo, (20, 16, 32, 190), fundo.get_rect(), border_radius=10)
         pygame.draw.rect(fundo, (255, 255, 255, 70), fundo.get_rect(), 2, border_radius=10)
