@@ -47,6 +47,7 @@ VELOCIDADES_FASE = {
 VIDEOS_TRANSICAO = {
     0: "transicao_fase1.mp4",  # ônibus: fase 1 (UFPE) -> fase 2 (Boa Viagem)
     1: "transicao_fase2.mp4",  # avião: fase 2 (Boa Viagem) -> fase 3
+    2: "video_final.mp4",      # final: fase 3 (Cannes) -> tela de vitória
 }
 
 # multiplica o intervalo de surgimento: maior = mais espaço entre inimigos
