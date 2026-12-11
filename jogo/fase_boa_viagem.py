@@ -643,12 +643,22 @@ class MapaBoaViagem(Mapa):
 
     # ---------- coletáveis ----------
     def posicoes_coletaveis(self):
-        """Igual ao mapa.py, mas com as faixas desta fase."""
+        """Igual ao mapa.py, mas com as faixas desta fase.
+        O passaporte e a passagem ficam no meio da fase, na Rua dos Navegantes
+        (entre os prédios): o passaporte na calçada de baixo e a passagem do
+        outro lado da rua, na calçada de cima."""
         rng = random.Random(SEMENTE + 2)
         livres = [i for i, t in enumerate(self.tipos) if t in FAIXAS_DE_ITEM]
         pistas = [i for i in livres if _pista(self.tipos[i])]
         posicoes = []
+        meio = LARGURA // 2
+        if self.itens.get("passaporte"):
+            posicoes.append(self._posicao_na_faixa("passaporte", FAIXA_PASSAPORTE, meio - 75, posicoes))
+        if self.itens.get("passagem"):
+            posicoes.append(self._posicao_na_faixa("passagem", FAIXA_PASSAGEM, meio + 75, posicoes))
         for tipo, quantidade in self.itens.items():
+            if tipo in ("passaporte", "passagem"):
+                continue  # já foram colocados acima
             for n in range(quantidade):
                 faixas = pistas if tipo == "camisa" and n == 0 else livres
                 for _ in range(300):
@@ -663,6 +673,44 @@ class MapaBoaViagem(Mapa):
                         posicoes.append((tipo, x, y))
                         break
         return posicoes
+
+    def _posicao_na_faixa(self, tipo, faixa, x_preferido, posicoes):
+        """Lugar livre na faixa indicada, o mais perto possível de x_preferido."""
+        y = self.faixas[faixa].rect.centery
+        for dx in sorted(range(-500, 501, 10), key=abs):
+            x = x_preferido + dx
+            if not 90 <= x <= LARGURA - 90:
+                continue
+            area = pygame.Rect(0, 0, TAMANHO_ITEM + 60, TAMANHO_ITEM + 20)
+            area.center = (x, y)
+            perto_de_outro = any(abs(x - ox) < 100 and abs(y - oy) < ALTURA_FAIXA
+                                 for _, ox, oy in posicoes)
+            if not self.bloqueia(area) and not perto_de_outro:
+                return (tipo, x, y)
+        return (tipo, x_preferido, y)  # não deve acontecer
+
+    # ---------- embarque no aeroporto ----------
+    def pode_entrar(self, mochila):
+        """Só embarca com o passaporte, a passagem e as moedas."""
+        return (mochila.tem("passaporte") and mochila.tem("passagem")
+                and mochila.tem("moeda", MOEDAS_PARA_EMBARCAR))
+
+    def dica_entrada(self, mochila):
+        """O que falta para embarcar (aparece num balão no aeroporto)."""
+        faltam = []
+        if not mochila.tem("passaporte"):
+            faltam.append("o passaporte")
+        if not mochila.tem("passagem"):
+            faltam.append("a passagem")
+        moedas = MOEDAS_PARA_EMBARCAR - mochila.quantidade("moeda")
+        if moedas > 0:
+            faltam.append(f"{moedas} moeda{'s' if moedas > 1 else ''}")
+        if len(faltam) > 1:
+            lista = ", ".join(faltam[:-1]) + " e " + faltam[-1]
+        else:
+            lista = faltam[0]
+        verbo = "faltam" if len(faltam) > 1 or moedas > 1 else "falta"
+        return f"Para embarcar, {verbo} {lista}!"
 
     # ---------- desenho ----------
     def _renderizar(self):
@@ -881,7 +929,14 @@ VELOCIDADES_BOA_VIAGEM = {
     "ciclovia": (3, 1150),
     "faixa_onibus": (3, 2400),
 }
-ITENS_BOA_VIAGEM = {"moeda": 10, "bolo": 4, "camisa": 3}  # o VEM já veio da fase 1
+# 15 moedas no mapa (mais as que sobraram da fase 1) para juntar as 10 do embarque
+ITENS_BOA_VIAGEM = {"moeda": 15, "bolo": 4, "camisa": 3, "passaporte": 1,
+                    "passagem": 1}  # o VEM já veio da fase 1
+# para embarcar no aeroporto: passaporte, passagem e estas moedas na mochila
+MOEDAS_PARA_EMBARCAR = 10
+# faixas (índices do LAYOUT_BOA_VIAGEM) da Rua dos Navegantes, no meio da fase
+FAIXA_PASSAPORTE = 23   # calçada de baixo
+FAIXA_PASSAGEM = 21     # calçada de cima, do outro lado da rua
 
 
 def fase_boa_viagem():
