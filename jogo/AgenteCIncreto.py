@@ -576,7 +576,7 @@ def mudar_estado(novo):
     if novo == "menu":
         sons.musica("menu")
     elif novo == "video":
-        sons.musica(None)  # vídeo de introdução sem música de fundo
+        sons.musica("transicao")  # os vídeos não têm áudio: toca a trilha por cima
     elif novo == "narracao_fase":
         sons.musica("menu")  # mesma música da narração do começo
     elif novo == "jogo":
